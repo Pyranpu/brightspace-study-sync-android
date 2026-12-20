@@ -1,0 +1,27 @@
+# Node / UI build artifacts (ui/dist/panel.html is committed)
+ui/node_modules/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local course data and downloaded materials (never commit)
+courses/
+Brightspace-Courses/
+.brightspace-sync/
+.brightspace-sync/extensions.json
+.brightspace-sync/style.json
+.sync_staging/
+*.pdf
+*.pptx
+*.docx
+*.zip
+*.gsz
+
+# Credentials, sessions, and OS metadata
+.env
+*cookies*
+*token*
+.DS_Store
+Thumbs.db

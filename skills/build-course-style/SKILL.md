@@ -1,0 +1,63 @@
+---
+name: build-course-style
+description: Drop in a past assignment, rubric, slide deck, or sample report so future study notes, slides, figures, Word docs, and Excel sheets match your writing voice and layout, while keeping existing .docx drafts protected with format-only edits and diff checks.
+argument_hint: "<sample file path>"
+allowed_tools: Bash, Read, Write, Edit
+---
+
+# Build Course Style
+
+Use this skill before generating study materials whenever you want your outputs to match how you write and format coursework. Drop in a past lab report, assignment rubric, slide deck, or sample spreadsheet from `<course_dir>/sources/` (or any file you share), and this skill turns those habits into a reusable Style Card inside `<course_dir>/style-guides/` so future notes, slides, figures, Word docs, and Excel sheets stay consistent.
+
+> **Style-First Prerequisite:** Check for a custom Style Card (or run `/build-course-style` with a sample assignment or rubric) before generating new study sets, notes, slides, figures, reports, or spreadsheets. When no custom style files or course rubrics exist yet, apply [default-starter-style.md](references/default-starter-style.md), which covers prose, figures, spreadsheets, slides, typography, and flashcards using the 5-area Anti-AI Reference Pack.
+
+## Guardrails
+
+- **Format-Only Mode is ON by Default:** When formatting or revising an existing `.docx` draft (especially a group report), preserve 100% of teammates' wording, headings, arguments, and citations. Only adjust prose if the user explicitly asks to edit text.
+- **Mandatory Post-Edit Diff Check:** After every `.docx` edit or formatting pass, run `scripts/diff_docx.py` and report exact `Unchanged`, `Modified`, `Added`, and `Removed` paragraph counts.
+- **Keep Style Guides Out of NotebookLM Sources:** Never upload `<course_dir>/style-guides/` or `<course_dir>/AGENTS.md` to NotebookLM Sources. Reference them locally via `<course_dir>/AGENTS.md` and summarize key constraints in `notebooklm_custom_instructions.txt`.
+
+## Step 1: Locate Course Rubrics and Exemplars
+
+Scan `<course_dir>/sources/` (especially `00-Course-Info/`, `03-Assignments-Projects/`, `04-Readings-References/`) and `<course_dir>/pages/`, or inspect any sample assignment, lab report, slide deck, or spreadsheet the student shares for:
+- Assignment instructions, formatting rubrics, and grading sheets
+- Sample reports, lab templates, slide decks, spreadsheets, or citation guidelines
+
+Read only the relevant sections needed to capture voice, structural, typographic, figure/table, citation, and grading rules.
+
+## Step 2: Generate the Style Card
+
+Create `<course_dir>/style-guides/<style-id>.md` using [sample-report-style.md](examples/sample-report-style.md) as a structural guide. Document concrete, verifiable specifications:
+- **Voice & Writing Tone:** Sentence length, perspective (first-person walkthrough vs. third-person formal report), level of technical detail, and formatting preferences across notes, slides, figures, and spreadsheets.
+- **Page & Section Architecture:** Orientation (Portrait vs. Landscape for wide appendices), page size in dxa, margins, header/footer rules, and page numbering restarts (suppressed cover, Roman front matter, Arabic body).
+- **Typography & Styles (`word/styles.xml`):** Exact font family, point sizes (`sz` in half-points), line spacing, alignment, indentation, and heading numbering hierarchy (`Heading1`, `Heading2`, `Caption`, `Table`, `References`).
+- **Table & Figure Conventions:** Border weights, header shading hex color, `<w:tblHeader/>`, `<w:cantSplit/>`, caption placement (`keepNext` on table captions), and figure numbering and axis/unit rules.
+- **Citation & Section Requirements:** Required sections (e.g., Executive Summary, Methodology, Contribution/Disclosure appendix), citation style (IEEE, APA 7th, ASCE, etc.), and rubric-specific constraints.
+
+## Step 3: Optional Workflow Guide & Reference `.docx` Template
+
+If the course includes multi-stage deliverables (such as literature reviews, lab sequences, or design reports):
+1. Create `<course_dir>/style-guides/<course>-workflow.md` capturing stage-by-stage tool routing (e.g., primary literature queries via locked `notebooklm` MCP, local calculations/drafting in Antigravity), required tables or logs, and pre-submission checks.
+2. Optionally build `<course_dir>/style-guides/<style-id>.docx` following strict OOXML hygiene:
+   - Write all XML parts in UTF-8 **without** a UTF-8 BOM (`EF BB BF` breaks Word's OPC loader).
+   - Use forward-slash `/` ZIP entry paths (`word/document.xml`), never `\`.
+   - Enforce OOXML child order: `w:pPr`, `w:rPr`, `w:tblPr`, `w:trPr`, and `w:tcPr` must be child `0` of their parent; `w:pStyle` must be child `0` of `w:pPr`; `w:sectPr` must be the last child of `w:pPr`.
+   - Define `Normal`, `Heading1`, `Heading2`, `Caption`, `Table`, and `Footer` in `word/styles.xml` rather than relying on ad-hoc direct overrides.
+
+## Step 4: Link in Course `AGENTS.md`
+
+Append a concise pointer in `<course_dir>/AGENTS.md` listing:
+- The active Style Card path (`style-guides/<style-id>.md`) and optional workflow path
+- Reminder that format-only mode is default for existing `.docx` drafts and `diff_docx.py` is mandatory after `.docx` edits
+
+*(Do NOT modify `course_config.json` or `manifest.json` to mark style guides as primary NotebookLM sources.)*
+
+## Step 5: Mandatory `.docx` Diff Verification (When Editing Drafts)
+
+Whenever you create a formatted version from an existing `.docx` draft, run:
+
+```bash
+python ~/.gemini/config/plugins/brightspace-study-sync/scripts/diff_docx.py "<original.docx>" "<revised.docx>" --html-out "<course_dir>/notes/docx_diff.html"
+```
+
+Report the printed summary (`Original`, `Revised`, `Unchanged`, `Modified`, `Added`, `Removed`) directly to the user. In format-only mode, `Modified`, `Added`, and `Removed` should be `0` unless explicit text fixes were approved.

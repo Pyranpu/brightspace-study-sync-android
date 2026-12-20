@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Sources</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div id="app" class="hub-shell">
+    <header class="hub-header">
+      <div class="hub-title-row">
+        <div class="course-picker-wrap">
+          <select id="course-select" class="course-select" aria-label="Active Course"></select>
+        </div>
+        <span id="study-mascot-badge" class="mascot-badge" title="Study Buddy">(=^.^=)</span>
+        <div class="header-actions">
+          <button id="theme-toggle-btn" class="icon-btn hidden" type="button" title="Toggle light or dark theme" aria-label="Toggle theme">◐</button>
+          <button id="tutorial-launch-btn" class="icon-btn" type="button" title="Interactive Walkthrough Tutorial" aria-label="Tutorial">?</button>
+          <button id="refresh-state-btn" class="icon-btn" type="button" title="Reload workspace state" aria-label="Reload state">↻</button>
+          <button id="settings-toggle-btn" class="icon-btn" type="button" title="Notebook &amp; Drive Settings" aria-label="Settings">⚙</button>
+        </div>
+      </div>
+
+      <div class="status-row" aria-live="polite">
+        <span id="lock-pill" class="status-pill pill-neutral"><span class="dot"></span><span>Loading...</span></span>
+        <span id="drive-pill" class="status-pill pill-neutral hidden"><span class="dot"></span><span id="drive-pill-text">Drive</span></span>
+        <button id="reconnect-btn" class="pill-action hidden" type="button" title="Reconnect Google Drive link" aria-label="Reconnect Google Drive">Reconnect</button>
+        <span id="host-mode-pill" class="status-pill pill-neutral"><span class="dot"></span><span id="host-mode-pill-text">Loading...</span></span>
+        <span id="quota-pill" class="status-pill pill-neutral hidden"></span>
+        <span id="active-count" class="count-readout">0 / 0 active</span>
+      </div>
+
+      <div class="cta-row">
+        <button id="refresh-notebook-btn" class="btn btn-primary cta-main" type="button">Refresh Notebook</button>
+      </div>
+
+      <nav id="course-view-nav" class="view-nav hidden" role="tablist" aria-label="Study Sources Views">
+        <button id="sources-nav-btn" class="view-tab is-active" type="button" role="tab" aria-selected="true" data-view="sources">Sources</button>
+        <button id="studio-btn" class="view-tab" type="button" role="tab" aria-selected="false" data-view="studio">Queue Studio</button>
+      </nav>
+    </header>
+
+    <div id="chat-reset-banner" class="banner banner-warn hidden">
+      <span>Sources updated. Clear stale NotebookLM chat history before asking.</span>
+      <button id="clear-reset-flag-btn" class="btn btn-ghost btn-sm" type="button">Mark Cleared</button>
+    </div>
+
+    <div id="violations-box" class="banner banner-info hidden"></div>
+    <div id="notice-bar" class="banner banner-info hidden" role="status"></div>
+
+    <section id="settings-drawer" class="drawer panel-view hidden">
+      <div class="drawer-head">
+        <span class="drawer-title">Workspace &amp; Sync Settings</span>
+        <button id="close-settings-btn" class="btn btn-ghost btn-sm" type="button">Back to Sources</button>
+      </div>
+      <div class="settings-grid">
+        <label class="field">
+          <span class="field-label">Strictness Level</span>
+          <select id="strictness-level-select">
+            <option value="level_1_open">Level 1: Open / Local Exploration</option>
+            <option value="level_2_research">Level 2: Research + Full-Text Lock</option>
+            <option value="level_3_locked">Level 3: Strict Rubric Lock</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Configure Chat Response Length</span>
+          <select id="length-mode-select">
+            <option value="Default">Default</option>
+            <option value="Longer">Longer</option>
+            <option value="Shorter">Shorter</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Single Google Drive Folder ID</span>
+          <input id="gdrive-folder-id" type="text" placeholder="Drive folder ID for this course">
+        </label>
+      </div>
+      <div class="quota-grid">
+        <label class="field">
+          <span class="field-label">Min Base Papers</span>
+          <input id="quota-min-base" type="number" min="0" value="1">
+        </label>
+        <label class="field">
+          <span class="field-label">Min Secondary</span>
+          <input id="quota-min-secondary" type="number" min="0" value="2">
+        </label>
+        <label class="field">
+          <span class="field-label">Min Total Primary</span>
+          <input id="quota-min-total" type="number" min="0" value="3">
+        </label>
+      </div>
+      <div id="provenance-confirm-box" class="banner banner-warn hidden">
+        <span>Leaving Level 3 allows broader searches and relaxes strict source checking. Confirm downgrade?</span>
+        <div class="drawer-actions">
+          <button id="confirm-downgrade-btn" class="btn btn-primary btn-sm" type="button">Confirm Downgrade</button>
+          <button id="cancel-downgrade-btn" class="btn btn-ghost btn-sm" type="button">Cancel</button>
+        </div>
+      </div>
+      <div class="settings-toggles">
+        <label class="inline-check">
+          <input id="gdrive-enabled" type="checkbox">
+          <span>Google Drive Sync</span>
+        </label>
+        <label class="inline-check">
+          <input id="nlm-enabled" type="checkbox">
+          <span>NotebookLM Sync</span>
+        </label>
+      </div>
+      <div class="appearance-card">
+        <span class="section-eyebrow">APPEARANCE</span>
+        <div class="appearance-grid">
+          <label class="field">
+            <span class="field-label">Accent Color</span>
+            <input id="appearance-accent-input" type="color" value="#1A73E8" aria-label="Accent Color">
+          </label>
+          <label class="field">
+            <span class="field-label">Header Gradient</span>
+            <select id="appearance-gradient-select" aria-label="Header Gradient">
+              <option value="solid">Solid / Minimal</option>
+              <option value="subtle-accent">Subtle Accent Glow</option>
+              <option value="ocean-mist">Ocean Mist</option>
+              <option value="warm-dusk">Warm Dusk</option>
+            </select>
+          </label>
+        </div>
+        <div class="appearance-actions">
+          <button id="appearance-theme-btn" class="btn btn-ghost btn-sm" type="button">Toggle Light / Dark</button>
+          <label class="inline-check">
+            <input id="appearance-mascot-toggle" type="checkbox" checked>
+            <span>Show Study Mascot</span>
+          </label>
+          <button id="save-appearance-btn" class="btn btn-secondary btn-sm" type="button">Save Appearance</button>
+        </div>
+      </div>
+      <div class="url-row">
+        <input id="nlm-url" type="url" placeholder="https://notebooklm.google.com/notebook/..." aria-label="NotebookLM URL">
+        <button id="save-settings-btn" class="btn btn-secondary btn-sm" type="button">Save</button>
+      </div>
+      <div class="settings-links">
+        <button id="open-index-btn" class="btn btn-ghost btn-sm" type="button">Course Index</button>
+        <button id="instructions-btn" class="btn btn-ghost btn-sm" type="button">Custom Instructions</button>
+        <button id="pin-context-btn" class="btn btn-ghost btn-sm hidden" type="button">Pin Lock</button>
+      </div>
+    </section>
+
+    <section id="instructions-drawer" class="drawer panel-view hidden">
+      <div class="drawer-head">
+        <span class="drawer-title">Custom Instructions (<span id="instructions-chars">0</span> / 9500)</span>
+        <div class="drawer-actions">
+          <span id="instructions-drift-badge" class="sync-tag">Synced</span>
+          <button id="copy-instructions-btn" class="btn btn-secondary btn-sm" type="button">Copy</button>
+          <button id="close-instructions-btn" class="btn btn-ghost btn-sm" type="button">Back to Settings</button>
+        </div>
+      </div>
+      <textarea id="instructions-text" readonly rows="6"></textarea>
+    </section>
+
+    <section id="studio-drawer" class="drawer panel-view hidden">
+      <div class="drawer-head">
+        <div class="viewer-title-wrap">
+          <span class="type-badge studio-badge">STUDIO</span>
+          <span class="drawer-title">Queue Studio</span>
+        </div>
+        <button id="close-studio-btn" class="btn btn-ghost btn-sm" type="button">Back to Sources</button>
+      </div>
+
+      <div id="studio-context-status" class="context-status-bar">
+        <span>Checking active sources...</span>
+      </div>
+
+      <div id="studio-capacity-bar" class="capacity-bar-wrap">
+        <div class="capacity-bar-meta">
+          <span id="studio-capacity-label" class="field-label">Active Source Mix</span>
+          <span id="studio-capacity-count" class="count-readout">0 / 0 active</span>
+        </div>
+        <div class="capacity-track" aria-hidden="true">
+          <div id="studio-capacity-fill" class="capacity-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="studio-target-row" role="group" aria-label="Studio Execution Target">
+        <button id="studio-target-nlm" class="mode-pill is-active" type="button" data-target="notebooklm" title="Generate flashcards, quizzes, or reports inside NotebookLM">NotebookLM Studio</button>
+        <button id="studio-target-gemini" class="mode-pill" type="button" data-target="gemini" title="Generate study sets in Gemini Web using your synced files">Gemini Web / Local</button>
+      </div>
+
+      <details class="ws-section" open>
+        <summary class="ws-section-head">
+          <span class="field-label">Quick Presets</span>
+          <span class="ws-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="studio-presets-wrap">
+          <p class="preset-hint">Click a template to pre-fill the format and focus prompt below.</p>
+          <div id="studio-drawer-presets" class="preset-btn-row"></div>
+        </div>
+      </details>
+
+      <details class="ws-section" open>
+        <summary class="ws-section-head">
+          <span class="field-label">Output &amp; Options</span>
+          <span class="ws-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="studio-grid">
+          <label class="field">
+            <span class="field-label">Output Format</span>
+            <select id="studio-type">
+              <option value="report">Briefing Report / Study Guide</option>
+              <option value="flashcards">Flashcards</option>
+              <option value="quiz">Practice Quiz</option>
+              <option value="mind_map">Mind Map</option>
+              <option value="audio_overview">Audio Overview</option>
+              <option value="presentation">Slides / Deck</option>
+              <option value="video">Video Summary</option>
+              <option value="infographic">Infographic</option>
+              <option value="data_table">Data Table</option>
+            </select>
+          </label>
+          <label id="studio-cheat-sheet-row" class="field hidden">
+            <span class="field-label">Cheat Sheet Mode</span>
+            <select id="studio-cheat-sheet-mode"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Language</span>
+            <select id="studio-language">
+              <option value="English" selected>English</option>
+              <option value="French">French</option>
+              <option value="Spanish">Spanish</option>
+              <option value="German">German</option>
+              <option value="Italian">Italian</option>
+              <option value="Portuguese">Portuguese</option>
+              <option value="Dutch">Dutch</option>
+              <option value="Chinese (Simplified)">Chinese (Simplified)</option>
+              <option value="Chinese (Traditional)">Chinese (Traditional)</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Korean">Korean</option>
+              <option value="Arabic">Arabic</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Russian">Russian</option>
+            </select>
+          </label>
+          <label id="studio-style-row" class="field hidden">
+            <span class="field-label">Video Style</span>
+            <select id="studio-video-style">
+              <option value="classroom">Classroom</option>
+              <option value="documentary">Documentary</option>
+              <option value="animated">Animated</option>
+              <option value="minimalist">Minimalist</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <label class="field">
+        <div class="field-label-row">
+          <span class="field-label">Focus Topic / Prompt (optional)</span>
+          <span id="studio-focus-count" class="char-count">0 / 5000</span>
+        </div>
+        <textarea id="studio-focus" rows="3" maxlength="5000" placeholder="e.g. Focus on Lectures 2-4 and exam problems"></textarea>
+      </label>
+
+      <details class="studio-preview-details">
+        <summary>Advanced: Command Preview</summary>
+        <div class="studio-preview-box">
+          <span class="field-label">Generated Command</span>
+          <p id="studio-command-preview" class="mode-summary"></p>
+        </div>
+      </details>
+
+      <div class="drawer-actions">
+        <button id="studio-generate-btn" class="btn btn-primary btn-sm" type="button">Queue in NotebookLM</button>
+      </div>
+    </section>
+
+    <section id="viewer-drawer" class="drawer viewer-drawer panel-view hidden">
+      <div class="drawer-head">
+        <div class="viewer-title-wrap">
+          <span id="viewer-kind" class="type-badge">GUIDE</span>
+          <span id="viewer-title" class="drawer-title">Studio Output</span>
+        </div>
+        <div class="drawer-actions">
+          <button id="viewer-copy-btn" class="btn btn-ghost btn-sm" type="button">Copy</button>
+          <button id="viewer-open-pane-btn" class="btn btn-ghost btn-sm" type="button">Open File</button>
+          <button id="viewer-close-btn" class="btn btn-ghost btn-sm" type="button">Back to Sources</button>
+        </div>
+      </div>
+      <div id="viewer-body" class="viewer-body"></div>
+    </section>
+
+    <div id="sources-view" class="sources-view">
+      <div id="workspace-layout-bar" class="workspace-layout-bar">
+        <span class="section-eyebrow">WORKSPACE</span>
+        <div class="workspace-bar-right">
+          <details id="customize-modules-menu" class="ribbon-menu hidden">
+            <summary>Customize Modules</summary>
+            <div id="customize-modules-list" class="ribbon-menu-list"></div>
+          </details>
+          <div class="layout-pills" role="group" aria-label="Workspace Grid Size">
+            <button class="layout-pill" type="button" data-layout="compact">Compact</button>
+            <button class="layout-pill is-active" type="button" data-layout="cozy">Cozy</button>
+            <button class="layout-pill" type="button" data-layout="grid">Grid</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="course-library-view" class="course-library-view">
+        <div class="library-header">
+          <span class="section-eyebrow">COURSE LIBRARY</span>
+          <div class="library-header-actions">
+            <span id="library-course-count" class="count-readout">0 courses</span>
+            <button id="new-folder-btn" class="btn btn-ghost btn-sm" type="button">+ New Folder</button>
+          </div>
+        </div>
+        <div id="new-folder-form" class="new-folder-form hidden">
+          <input id="new-folder-input" type="text" maxlength="64" placeholder="Folder name (e.g. Winter 2026)" aria-label="New folder name">
+          <button id="new-folder-submit" class="btn btn-primary btn-sm" type="button">Create</button>
+          <button id="new-folder-cancel" class="btn btn-ghost btn-sm" type="button">Cancel</button>
+        </div>
+        <div id="semester-tabs" class="semester-tabs" data-tutorial-step="semester-tabs" role="tablist" aria-label="Filter courses by folder"></div>
+        <div id="zip-import-zone" class="drop-zone zip-import-zone" tabindex="0" role="button" aria-label="Import Brightspace Table of Contents ZIP">
+          <input id="zip-import-input" type="file" accept=".zip" class="hidden">
+          <span class="drop-zone-title">Import Brightspace ZIP</span>
+          <span id="zip-import-status" class="drop-zone-sub">Drop a Brightspace Table of Contents .zip here or click to choose</span>
+        </div>
+        <div id="course-tiles-grid" class="course-tiles-grid" data-tutorial-step="course-tiles"></div>
+      </div>
+
+      <div id="course-app-launcher" class="course-app-launcher hidden" data-tutorial-step="app-launcher">
+        <div class="launcher-header">
+          <button id="back-to-courses-btn" class="btn btn-ghost btn-sm" type="button">&larr; All Courses</button>
+          <div class="launcher-course-meta">
+            <span id="launcher-course-code" class="launcher-code">COURSE</span>
+            <span id="launcher-course-title" class="launcher-title">Select a course</span>
+          </div>
+          <span id="launcher-semester-badge" class="sync-tag">All</span>
+        </div>
+      </div>
+
+      <div id="course-workspace-modules" class="course-workspace-modules">
+        <div id="quick-presets-ribbon-wrap" class="quick-ribbon-wrap" data-module-id="quick-presets">
+          <div class="quick-ribbon-head">
+            <span class="section-eyebrow">QUICK ACTIONS</span>
+            <details id="customize-ribbon-menu" class="ribbon-menu">
+              <summary>Customize Ribbon</summary>
+              <div id="customize-ribbon-list" class="ribbon-menu-list"></div>
+            </details>
+          </div>
+          <div id="quick-presets-ribbon" class="quick-ribbon-bar"></div>
+        </div>
+
+        <div id="module-queue-studio" class="ws-module hidden" data-module-id="queue-studio">
+          <details class="launcher-group ws-section" open>
+            <summary class="launcher-group-head ws-section-head">
+              <span class="section-eyebrow">GEMINI WEB</span>
+              <span class="ws-section-right">
+                <span class="group-hint">NotebookLM &amp; Prompt Handoff</span>
+                <span class="ws-chevron" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="app-card">
+              <div class="app-card-head">
+                <span class="app-card-title">Context Packet &amp; Studio Shortcut</span>
+                <span id="standalone-bridge-pill" class="sync-tag ok hidden">Standalone Dashboard</span>
+                <span id="local-bridge-badge" class="sync-tag hidden">Local Bridge Live</span>
+                <span class="sync-tag">Web</span>
+              </div>
+              <p class="app-card-desc">Copy grounded context packets for Gemini Web or jump to Queue Studio for presets and Cheat Sheet modes.</p>
+              <div class="app-btn-row">
+                <button id="copy-summary-btn" class="btn btn-secondary btn-sm" type="button">Copy Summary</button>
+                <button id="copy-neon-packet-btn" class="btn btn-secondary btn-sm" type="button">Copy Context Packet</button>
+                <button id="open-studio-shortcut-btn" class="btn btn-primary btn-sm" type="button" data-tutorial-step="studio-presets">Open Queue Studio</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div id="module-sync-status" class="ws-module hidden" data-module-id="sync-status">
+          <details class="launcher-group ws-section" open>
+            <summary class="launcher-group-head ws-section-head">
+              <span class="section-eyebrow">ANTIGRAVITY LOCAL</span>
+              <span class="ws-section-right">
+                <span class="group-hint">Workspace Tools (Click to Preview)</span>
+                <span class="ws-chevron" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="app-launcher-grid">
+              <button id="app-sync-handoff-btn" class="app-tile-btn" type="button">
+                <span class="app-tile-title">1-Click Sync &amp; TOC ZIP Handoff</span>
+                <span class="app-tile-sub">Sync Brightspace files and import TOC ZIP exports</span>
+              </button>
+              <button id="app-drive-library-btn" class="app-tile-btn" type="button">
+                <span class="app-tile-title">Drive Sources Library</span>
+                <span class="app-tile-sub">Toggle, search, and inspect synced course files</span>
+              </button>
+              <button id="app-anki-btn" class="app-tile-btn" type="button">
+                <span class="app-tile-title">Anki &amp; Image Occlusion</span>
+                <span class="app-tile-sub">Queue Anki decks and diagram occlusion cards</span>
+              </button>
+              <button id="app-scopus-zotero-btn" class="app-tile-btn" type="button">
+                <span class="app-tile-title">Scopus Paper Finder &amp; Zotero</span>
+                <span class="app-tile-sub">Search peer-reviewed papers and sync Zotero</span>
+              </button>
+              <button id="app-ai-disclosure-btn" class="app-tile-btn" type="button">
+                <span class="app-tile-title">AI Disclosure Log</span>
+                <span class="app-tile-sub">Record tool usage and citation provenance</span>
+              </button>
+            </div>
+
+            <div id="launcher-action-preview" class="launcher-action-preview hidden">
+              <div class="drawer-head">
+                <span id="launcher-preview-title" class="field-label">Action Preview</span>
+                <div class="drawer-actions">
+                  <button id="launcher-preview-cancel-btn" class="btn btn-ghost btn-sm" type="button">Cancel</button>
+                  <button id="launcher-preview-run-btn" class="btn btn-primary btn-sm" type="button">Run Prompt</button>
+                </div>
+              </div>
+              <p id="launcher-preview-text" class="mode-summary"></p>
+            </div>
+
+            <div class="app-card">
+              <div class="app-card-head">
+                <span class="app-card-title">Cheat Sheets &amp; Excel Walkthroughs</span>
+                <span class="sync-tag ok">Grounding</span>
+              </div>
+              <div id="compile-drop-zone" class="drop-zone" data-tutorial-step="drop-zone" tabindex="0" role="button" aria-label="Drop .md, .tex, or .xlsx file to compile and verify">
+                <input id="compile-file-input" type="file" accept=".md,.tex,.xlsx" class="hidden">
+                <span class="drop-zone-title">Drop .md, .tex, or .xlsx to Compile &amp; Verify</span>
+                <span id="compile-drop-status" class="drop-zone-sub">Or click to choose a file from your workspace</span>
+              </div>
+              <label class="inline-check watchdog-row">
+                <input id="downloads-watchdog-toggle" type="checkbox">
+                <span>Downloads Watchdog (opt-in auto-check for new course files)</span>
+              </label>
+              <div id="af3-trust-bar" class="af3-trust-bar" data-tutorial-step="af3-trust-bar">
+                <div class="af3-head">
+                  <span class="field-label">Source Grounding Threshold</span>
+                  <span id="af3-threshold-value" class="sync-tag ok">80%</span>
+                </div>
+                <input id="af3-threshold-slider" type="range" min="0" max="100" step="5" value="80" aria-label="Source Grounding Threshold">
+                <p id="af3-trust-readout" class="af3-readout"></p>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div id="drive-sources-panel" class="drive-sources-panel hidden" data-module-id="course-sources">
+          <div id="sources-mix-bar" class="capacity-bar-wrap hidden">
+            <div class="capacity-bar-meta">
+              <span class="field-label">Course Sources</span>
+              <span id="sources-mix-count" class="count-readout">0 / 0 active</span>
+            </div>
+            <div class="capacity-track" aria-hidden="true">
+              <div id="sources-mix-fill" class="capacity-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div id="directory-toolbar" class="directory-toolbar">
+            <div class="directory-toolbar-left">
+              <span class="section-eyebrow">SOURCE DIRECTORY</span>
+              <div id="source-mode-toggle" class="source-mode-toggle" role="tablist" aria-label="Source location view">
+                <button id="source-mode-local" class="source-mode-btn is-active" type="button" data-mode="local" role="tab" aria-selected="true">Local (0)</button>
+                <button id="source-mode-drive" class="source-mode-btn" type="button" data-mode="drive" role="tab" aria-selected="false">Drive (0)</button>
+              </div>
+            </div>
+            <input id="source-filter" class="filter-input" type="search" placeholder="Filter sources..." aria-label="Filter sources">
+          </div>
+          <div id="source-context-bar" class="source-context-bar hidden">
+            <span id="source-context-path" class="source-context-path"></span>
+            <button id="source-context-action-btn" class="btn btn-ghost btn-sm" type="button">Open Folder</button>
+          </div>
+
+          <main id="sources-container" class="sources-container">
+            <div id="empty-state" class="empty-state">
+              <p class="empty-title">No course workspace connected</p>
+              <p class="empty-sub">Sync a Brightspace course or connect a Drive folder to manage sources here.</p>
+            </div>
+          </main>
+
+          <footer id="custom-chat-bar" class="ask-bar hidden">
+            <input id="custom-chat-input" type="text" placeholder="Ask locked NotebookLM..." aria-label="Ask locked NotebookLM">
+            <button id="send-chat-btn" class="btn btn-primary btn-sm" type="button">Ask</button>
+          </footer>
+        </div>
+
+        <section id="studio-outputs-section" class="outputs-section hidden" data-module-id="studio-outputs">
+          <div class="section-head">
+            <span class="section-eyebrow">STUDIO OUTPUTS</span>
+            <span id="outputs-count" class="count-readout">0 ready</span>
+          </div>
+          <div id="outputs-list" class="outputs-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <dialog id="tutorial-overlay" class="tutorial-overlay" aria-labelledby="tutorial-step-title">
+      <div class="tutorial-card">
+        <div class="tutorial-head">
+          <span id="tutorial-step-counter" class="section-eyebrow">STEP 1 OF 6</span>
+          <button id="tutorial-close-btn" class="btn btn-ghost btn-sm" type="button">Skip</button>
+        </div>
+        <h3 id="tutorial-step-title" class="tutorial-title"></h3>
+        <p id="tutorial-step-body" class="tutorial-body"></p>
+        <div class="tutorial-actions">
+          <button id="tutorial-back-btn" class="btn btn-secondary btn-sm" type="button">Back</button>
+          <button id="tutorial-next-btn" class="btn btn-primary btn-sm" type="button">Next</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>
