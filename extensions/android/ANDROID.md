@@ -22,7 +22,7 @@ Because every core script in Brightspace Study Sync uses **Python 3.10+ standard
 3. Run the Android installer inside the Antigravity for Android terminal (pointing `--ref` at your fork branch once pushed, or running `bash install.sh --target android` from a local clone):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Pyranpu/brightspace-study-sync/main/install.sh | bash -s -- --target android
+curl -fsSL https://raw.githubusercontent.com/Pyranpu/brightspace-study-sync-android/main/install.sh | bash -s -- --target android
 ```
 
 4. Reload Antigravity for Android, open **Customizations -> Plugins**, and enable **Brightspace Study Sync**.

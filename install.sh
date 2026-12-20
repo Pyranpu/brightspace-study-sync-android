@@ -97,10 +97,10 @@ fi
 REPO_URL="https://github.com/Pyranpu/brightspace-study-sync-android.git"
 case "${REF}" in
   v[0-9]*)
-    TAR_URL="https://github.com/Pyranpu/brightspace-study-sync/archive/refs/tags/${REF}.tar.gz"
+    TAR_URL="https://github.com/Pyranpu/brightspace-study-sync-android/archive/refs/tags/${REF}.tar.gz"
     ;;
   *)
-    TAR_URL="https://github.com/Pyranpu/brightspace-study-sync/archive/refs/heads/${REF}.tar.gz"
+    TAR_URL="https://github.com/Pyranpu/brightspace-study-sync-android/archive/refs/heads/${REF}.tar.gz"
     ;;
 esac
 
