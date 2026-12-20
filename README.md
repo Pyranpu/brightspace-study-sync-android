@@ -8,9 +8,9 @@
 
 # Brightspace Study Sync (Android)
 
-**Bring your coursework with you locally, not just remotely on the go.**
+**The native Android port of [Brightspace Study Sync](https://github.com/Pyranpu/brightspace-study-sync).**
 
-Turn messy Brightspace exports into exam-ready cheat sheets, AnkiDroid decks, and source-checked NotebookLM study hubs directly on your Android phone with zero PC required.
+Organize Brightspace course exports into source-locked NotebookLM study hubs, exam cheat sheets, and AnkiDroid flashcard decks directly inside **[Antigravity for Android](https://github.com/Yhoanes/antigravity-android)** on your phone, either standalone or paired with the desktop plugin.
 
 `Release: v0.1.0` | `Desktop Parity: v0.7.2` | `License: MIT` | `Platform: Android ARM64 (Bionic)` | `Cost: Free & Open Source`
 
@@ -20,18 +20,22 @@ Turn messy Brightspace exports into exam-ready cheat sheets, AnkiDroid decks, an
 
 ---
 
-## Why Local Android (Not Just Remote Access)?
+## Android vs. Desktop Edition
 
-Most mobile AI workflows only let you remote into a home computer. The moment your laptop sleeps, your campus Wi-Fi drops, or you get on a bus or plane, your study workspace disappears.
+Because every core script in **Brightspace Study Sync** uses only the **Python 3.10+ standard library** (no x86 binaries or Electron sidecars), this Android edition runs the same course-sorting, screening, Study Sources Panel, and NotebookLM workflows directly on your phone's `/sdcard/Documents/Brightspace-Courses` storage inside **Antigravity for Android** (ARM64 Bionic userspace + `agy-box`).
 
-**Brightspace Study Sync (Android)** runs natively inside **[Antigravity for Android](https://github.com/Yhoanes/antigravity-android)** (ARM64 Bionic userspace + Rust `agy-box` engine). Because every core script in Brightspace Study Sync is **pure Python 3.10+ standard library** with zero x86 binaries and zero Electron sidecars, your courses, cheat sheets, flashcards, and Study Sources Panel run **locally on your phone's storage** (`/sdcard/Documents/Brightspace-Courses`).
+Where desktop-only local connectors are unavailable on Android (such as Desktop AnkiConnect, Zotero Desktop, or LibreOffice/Word COM), this edition swaps in Android-native workflows while staying compatible with your desktop course folders over Google Drive, GitHub MCP, or AGY Device Hub.
 
-| Remote-Only Mobile Setup | Brightspace Study Sync Locally on Android |
-| :--- | :--- |
-| Breaks whenever your home PC sleeps, reboots, or loses Wi-Fi | Runs natively on your phone's CPU and `/sdcard` storage (works offline on the bus, in lectures, or on flights) |
-| Requires tunneling, VPNs, or leaving a desktop running 24/7 | Zero PC required; download Brightspace `.zip` files straight in your mobile browser and sort them on-device |
-| Copy-pasting prompts between browser tabs and manually formatting flashcards | Exports AnkiDroid-ready `.tsv`/`.csv` decks, `(FS Pg. X)` Cheat Sheets, and NotebookLM prompts right on your phone |
-| Burns paid quotas doing repetitive file cleanup | Local Python scripts handle sorting, screening, and deck building with zero tokens; daily Q&A stays free in **NotebookLM** and **Gemini** |
+| Feature | Android Edition (This Repo, `v0.1.0`) | Desktop Edition ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync), `v0.7.2`) |
+| :--- | :--- | :--- |
+| **Brightspace ZIP Sorting & Quiz Stripping** | Full local support (`/sdcard/Download` -> `/sdcard/Documents/Brightspace-Courses`) | Full local support (`Downloads` -> `Documents/Brightspace-Courses`) |
+| **Study Sources Panel (MCP App + `127.0.0.1:9495`)** | Full local support (`termux-open` / `termux-clipboard-set` helpers) | Full local support (OS native open + clipboard) |
+| **NotebookLM Lock Levels, Studio Prompts & Cheat Sheets** | Full local support | Full local support |
+| **Anki Flashcards & Image Occlusion** | Local `.tsv`/`.csv` export for **AnkiDroid** import (no desktop AnkiConnect) | Direct push via **AnkiConnect** (`127.0.0.1:8765`) + `.tsv`/`.csv` |
+| **Word / Excel / PDF Study Guides** | **AGY Office Studio (Rust ARM64)** offline builds (recommended over `pip`) | `python-docx` / Excel / LibreOffice / Word COM QA |
+| **Research & OpenAlex / Unpaywall Paper Fetch** | Full local support (`paper_fetch.py`) | Full local support (`paper_fetch.py`) |
+| **Zotero Citations** | Zotero Web API + offline CSL-JSON + Zotero Android | Local Zotero Desktop MCP (`127.0.0.1:23119`) + Word live fields |
+| **Phone <-> PC Sync** | Google Drive, GitHub MCP, or **AGY Device Hub** | Google Drive, Git, or optional 24/7 **FxckMcp** bridge |
 
 ---
 
@@ -121,19 +125,6 @@ Install any of these straight from **Customizations -> Marketplace (Built for An
 | **AGY Device Hub (Rescue Bridge)** | Optional phone-to-PC bridge over LAN, Tailscale, or USB-C tethering when you want to pull/push large folders between your phone and home laptop. |
 | **Terminal Output Trimmer (`tokrim`)** | Optional no-hook output trimmer (`Pyranpu/tokrim`) that cuts noisy terminal/test/git output by 67% to 97% so free mobile quotas last longer (ARM64 Linux musl compatible). |
 
----
-
-## Android vs. Desktop Parity (At a Glance)
-
-| Feature | Android (This Repo) | Desktop (`Pyranpu/brightspace-study-sync`) |
-| :--- | :--- | :--- |
-| **1-Click Brightspace ZIP Sorting & Quiz Stripping** | Full local support | Full local support |
-| **Study Sources Panel (MCP App + `127.0.0.1:9495`)** | Full local support | Full local support |
-| **NotebookLM Lock Levels, Studio Prompts & Cheat Sheets** | Full local support | Full local support |
-| **Anki Flashcards & Image Occlusion** | Local `.tsv`/`.csv` import into **AnkiDroid** | Direct push via **AnkiConnect** + `.tsv`/`.csv` |
-| **Word / Excel / PDF Study Guides** | `python-docx` or **AGY Office Studio (Rust ARM64)** | `python-docx` / Excel / LibreOffice |
-| **Research & OpenAlex / Unpaywall Paper Fetch** | Full local support (`paper_fetch.py`) | Full local support (`paper_fetch.py`) |
-| **Zotero Citations** | Zotero Web API + offline CSL-JSON + Zotero Android | Local Zotero Desktop MCP + Word live fields |
 
 ---
 
