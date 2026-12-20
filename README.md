@@ -2,6 +2,10 @@
 
 <img src="assets/logo.svg" alt="Brightspace Study Sync for Android" width="84" height="84" />
 
+<br />
+
+[https://pyranpu-page-counter.netlify.app/.netlify/functions/pageviews?repo=brightspace-study-sync-android]
+
 # Brightspace Study Sync (Android)
 
 **Bring your coursework with you locally, not just remotely on the go.**
@@ -10,7 +14,7 @@ Turn messy Brightspace exports into exam-ready cheat sheets, AnkiDroid decks, an
 
 `Release: v0.7.2-android` | `License: MIT` | `Platform: Android ARM64 (Bionic)` | `Cost: Free & Open Source`
 
-**[Antigravity for Android](https://github.com/Yhoanes/antigravity-android)** | **[Android Plugin Marketplace](https://github.com/Yhoanes/antigravity-android-plugins)** | **[Android Setup Guide](extensions/android/ANDROID.md)** | **[User Guide](docs/USER_GUIDE.md)** | **[Release Notes](CHANGELOG.md)**
+**[Antigravity for Android](https://github.com/Yhoanes/antigravity-android)** | **[Android Plugin Marketplace](https://github.com/Yhoanes/antigravity-android-plugins)** | **[Android Setup Guide](extensions/android/ANDROID.md)** | **[User Guide](docs/USER_GUIDE.md)** | **[Release Notes](CHANGELOG.md)** | **[Desktop Edition](https://github.com/Pyranpu/brightspace-study-sync)**
 
 </div>
 
@@ -149,5 +153,5 @@ Outputs are written to `dist/brightspace-study-sync-android.tar.gz` and `dist/ca
 
 - **[Android Setup Guide](extensions/android/ANDROID.md):** Quick-start checklist, `/sdcard` storage permissions, and marketplace packaging notes.
 - **[User Guide](docs/USER_GUIDE.md):** Full 9-module reference, Cheat-Learn active practice playbook, and Academic Integrity strictness levels.
-- **Desktop Edition:** `Pyranpu/brightspace-study-sync` (Windows, macOS, and Linux edition with PowerShell installer and full screenshot gallery).
+- **Desktop Edition:** [Pyranpu/brightspace-study-sync](https://github.com/Pyranpu/brightspace-study-sync) (Windows, macOS, and Linux edition with PowerShell installer and full screenshot gallery).
 - **[Release Notes](CHANGELOG.md):** Full version history across every release.
