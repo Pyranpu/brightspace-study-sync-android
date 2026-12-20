@@ -1,6 +1,19 @@
 # Changelog
 
-All notable releases of `brightspace-study-sync` are documented here.
+`brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
+
+## [0.1.0] - 2026-12-20
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.7.2`.
+
+### Added
+- **Independent Android Plugin Versioning (`plugin.json`, `.claude-plugin/plugin.json`, `scripts/package_android_plugin.py`, `dist/catalog_entry.json`, `README.md`, `extensions/android/ANDROID.md`):** Established separate Android edition version tracking starting at `0.1.0` (`0.1.0-android` in marketplace catalog metadata) with explicit `desktopBaseVersion` / `desktop_base_version` tracking (`0.7.2`) and repository URLs pointing to `Pyranpu/brightspace-study-sync-android`.
+- **Android-Native `/setup` & `/setupfull` Skills (`skills/setup/SKILL.md`, `skills/setupfull/SKILL.md`, `docs/SETUP_GUIDE.md`):** Revised Antigravity setup commands for ARM64 Bionic userspace (`python3`, `pkg install python git nodejs`, `/sdcard/Documents/Brightspace-Courses`, `/sdcard/Download`, `MANAGE_EXTERNAL_STORAGE`), replaced desktop-only companion instructions (AnkiConnect, Zotero Desktop local connector, Windows/macOS package managers) with Android-native workflows (**AnkiDroid** `.tsv`/`.csv` import, **Zotero Web API** + offline CSL-JSON, and ARM64 Marketplace companions **AGY Office Studio**, **GitHub MCP**, **Chrome DevTools (Android)**, **AGY Device Hub**, and `tokrim`).
+- **Android-Aware `setup-check` (`scripts/course_sync.py`):** Added `_is_android()` detection to `cmd_setup_check` so running `/setup` on Android checks `/sdcard/Documents` writability and Android-native companion plugins (`AGY Office Studio`, `GitHub MCP`, `Chrome DevTools (Android)`, `AGY Device Hub`) instead of desktop-only `Local Bridge (FxckMcp)`.
+
+---
+
+## Inherited Desktop History (`Pyranpu/brightspace-study-sync` up to `v0.7.2`)
 
 ## [0.7.2] - 2026-12-16
 

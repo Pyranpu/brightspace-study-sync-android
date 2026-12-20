@@ -2401,7 +2401,7 @@ els.customChatInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) sendCustomNotebookPrompt();
 });
 
-const app = new App({ name: "Notebook Hub", version: "0.7.2" }, {});
+const app = new App({ name: "Notebook Hub", version: "0.1.0" }, {});
 
 function initStandaloneTheme() {
   let saved = "";

@@ -3591,35 +3591,71 @@ def probe_local_bridge(port: int = 9494, timeout: float = 0.3) -> dict[str, Any]
     }
 
 
+def _is_android() -> bool:
+    """Return True when running inside Android / Termux / Antigravity for Android."""
+    if os.environ.get("ANDROID_ROOT") or os.environ.get("ANDROID_DATA"):
+        return True
+    prefix = os.environ.get("PREFIX", "")
+    if "com.termux" in prefix or "antigravity" in prefix:
+        return True
+    return Path("/system/bin/app_process").exists() or Path("/system/bin/app_process64").exists()
+
+
 def cmd_setup_check(args: argparse.Namespace) -> int:
     """Emit deterministic setup status table for /setup."""
     style = _resolve_style_from_args(args, getattr(args, "workspace_dir", None))
     profile = load_user_profile()
     plugins_dir = Path.home() / ".gemini" / "config" / "plugins"
+    on_android = _is_android()
     rows: list[dict[str, str]] = [
         {"name": "Python CLI", "status": "ready", "detail": f"Python {sys.version_info.major}.{sys.version_info.minor}"},
         {"name": "Google Drive Profile", "status": "ready" if profile.get("drive_folder_id") else "warn", "detail": str(profile.get("drive_folder_name") or profile.get("drive_folder_id") or "No root folder saved yet")},
         {"name": "NotebookLM Default", "status": "ready" if profile.get("default_notebooklm_enabled", profile.get("notebooklm_enabled")) else "warn", "detail": f"Lock mode: {profile.get('default_lock_mode', profile.get('lock_mode', 'local_only'))}"},
         {"name": "Display Theme", "status": "ready", "detail": f"Preset {style['preset']} (accent {style['panel']['accent_hex']})"},
-        {"name": "Usage Monitor", "status": "ready" if (plugins_dir / "usage-monitor").is_dir() else "not_installed", "detail": "Sidebar quota & context monitor"},
-        {"name": "agy-fast", "status": "ready" if (plugins_dir / "agy-fast").is_dir() else "not_installed", "detail": "Batched search, read, and edit helper"},
-        {"name": "Notion Plugin", "status": "ready" if (plugins_dir / "notion").is_dir() else "not_installed", "detail": "Optional Master Semester Hub"},
-        {"name": "Ponytail", "status": "ready" if (plugins_dir / "ponytail").is_dir() else "not_installed", "detail": "Optional /ponytail and /ponytail-review"},
     ]
-    bridge = probe_local_bridge()
-    rows.append(
-        {
-            "name": "Local Bridge (FxckMcp)",
-            "status": "ready" if bridge["available"] else "not_installed",
-            "detail": (
-                "127.0.0.1:9494 live for Gemini Web"
-                if bridge["available"]
-                else "Optional 24/7 local PC bridge for Gemini Web (see docs/FXCKMCP_BRIDGE.md)"
-            ),
-        }
+    if on_android:
+        sdcard_docs = Path("/sdcard/Documents")
+        sdcard_writable = sdcard_docs.is_dir() and os.access(sdcard_docs, os.W_OK)
+        rows.extend(
+            [
+                {
+                    "name": "Android Storage",
+                    "status": "ready" if sdcard_writable else "warn",
+                    "detail": (
+                        "/sdcard/Documents/Brightspace-Courses writable"
+                        if sdcard_writable
+                        else "Grant MANAGE_EXTERNAL_STORAGE or use ~/Documents/Brightspace-Courses"
+                    ),
+                },
+                {"name": "AGY Office Studio", "status": "ready" if (plugins_dir / "agy-office-studio").is_dir() else "not_installed", "detail": "Optional offline .docx/.xlsx/.pptx/.pdf (Rust ARM64)"},
+                {"name": "GitHub MCP", "status": "ready" if (plugins_dir / "github").is_dir() else "not_installed", "detail": "Optional ARM64 GitHub MCP + Bionic git/gh OAuth"},
+                {"name": "Chrome DevTools (Android)", "status": "ready" if (plugins_dir / "chrome-devtools").is_dir() else "not_installed", "detail": "Optional on-device Chromium handoff (127.0.0.1:9222)"},
+                {"name": "AGY Device Hub", "status": "ready" if (plugins_dir / "agy-device-hub").is_dir() else "not_installed", "detail": "Optional phone-to-PC folder sync bridge"},
+            ]
+        )
+    rows.extend(
+        [
+            {"name": "Usage Monitor", "status": "ready" if (plugins_dir / "usage-monitor").is_dir() else "not_installed", "detail": "Sidebar quota & context monitor"},
+            {"name": "agy-fast", "status": "ready" if (plugins_dir / "agy-fast").is_dir() else "not_installed", "detail": "Batched search, read, and edit helper"},
+            {"name": "Notion Plugin", "status": "ready" if (plugins_dir / "notion").is_dir() else "not_installed", "detail": "Optional Master Semester Hub"},
+            {"name": "Ponytail", "status": "ready" if (plugins_dir / "ponytail").is_dir() else "not_installed", "detail": "Optional /ponytail and /ponytail-review"},
+        ]
     )
+    if not on_android:
+        bridge = probe_local_bridge()
+        rows.append(
+            {
+                "name": "Local Bridge (FxckMcp)",
+                "status": "ready" if bridge["available"] else "not_installed",
+                "detail": (
+                    "127.0.0.1:9494 live for Gemini Web"
+                    if bridge["available"]
+                    else "Optional 24/7 local PC bridge for Gemini Web (see docs/FXCKMCP_BRIDGE.md)"
+                ),
+            }
+        )
     if getattr(args, "json", False):
-        print(json.dumps({"style": style["preset"], "items": rows}, indent=2, ensure_ascii=False))
+        print(json.dumps({"style": style["preset"], "android": on_android, "items": rows}, indent=2, ensure_ascii=False))
         return 0
     banner = ui_style.render_banner("Brightspace Study Sync Setup", "Environment and companion plugin check", style)
     table = ui_style.render_table(rows, style)

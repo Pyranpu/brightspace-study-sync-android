@@ -1,5 +1,7 @@
 # Brightspace Study Sync for Antigravity Android
 
+`Release: v0.1.0` | `Ported from Desktop: v0.7.2`
+
 Run **Brightspace Study Sync** natively on Android inside **[Antigravity for Android (by Yhoanes)](https://github.com/Yhoanes/antigravity-android)** with zero PC required.
 
 Because every core script in Brightspace Study Sync uses **Python 3.10+ standard library only** (zero x86 binaries and zero Electron sidecars), it runs directly inside Android Bionic/ARM64 userspace alongside the built-in Study Sources Panel.

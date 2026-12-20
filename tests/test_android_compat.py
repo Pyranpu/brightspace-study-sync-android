@@ -122,7 +122,9 @@ class AndroidCompatTests(unittest.TestCase):
 
             catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
             self.assertEqual(catalog["platform"], "android-arm64-bionic")
-            self.assertTrue(catalog["version"].endswith("-android"))
+            self.assertEqual(catalog["version"], "0.1.0-android")
+            self.assertEqual(catalog["desktop_base_version"], "0.7.2")
+            self.assertEqual(catalog["repository"], "https://github.com/Pyranpu/brightspace-study-sync-android")
             self.assertGreater(catalog["file_count"], 20)
 
             with tarfile.open(archive_path, "r:gz") as tf:
@@ -139,6 +141,38 @@ class AndroidCompatTests(unittest.TestCase):
                 hooks_raw = tf.extractfile("brightspace-study-sync/hooks/hooks.json").read()
                 self.assertNotIn(b"\r\n", hooks_raw)
                 self.assertIn(b'"command": "python3 -X utf8 scripts/claude_hooks.py', hooks_raw)
+
+    def test_android_setup_check_reports_android_companions_and_storage(self) -> None:
+        import contextlib
+        import io
+
+        buf = io.StringIO()
+        with (
+            mock.patch.dict(os.environ, {"ANDROID_ROOT": "/system"}, clear=False),
+            contextlib.redirect_stdout(buf),
+        ):
+            rc = course_sync.main(["--json", "setup-check"])
+        self.assertEqual(rc, 0)
+        payload = json.loads(buf.getvalue())
+        self.assertTrue(payload["android"])
+        names = {item["name"] for item in payload["items"]}
+        self.assertIn("Android Storage", names)
+        self.assertIn("AGY Office Studio", names)
+        self.assertIn("GitHub MCP", names)
+        self.assertIn("Chrome DevTools (Android)", names)
+        self.assertIn("AGY Device Hub", names)
+        self.assertNotIn("Local Bridge (FxckMcp)", names)
+
+    def test_android_setup_skills_suit_android_env_and_have_no_em_dashes(self) -> None:
+        for rel in ("skills/setup/SKILL.md", "skills/setupfull/SKILL.md", "docs/SETUP_GUIDE.md"):
+            text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", text, f"Found em dash in {rel}")
+            self.assertIn("/sdcard/Documents/Brightspace-Courses", text)
+            self.assertIn("AGY Office Studio", text)
+        setupfull_text = (REPO_ROOT / "skills/setupfull/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("pkg install python", setupfull_text)
+        self.assertIn("AnkiDroid", setupfull_text)
+        self.assertIn("ZOTERO_LOCAL", setupfull_text)
 
 
 if __name__ == "__main__":

@@ -46,11 +46,13 @@ If the user did not specify what to build, ask concisely (or suggest defaults fr
    - **Practice Drill (`.md`):** Multi-step problems and concept-check questions with collapsible/separate worked solutions anchored to primary sources.
    - **Socratic Walkthrough (Interactive):** Step-by-step guided explanation checking understanding one concept at a time.
    - **One-Page Cheat Sheet (`.md`):** High-density equations, definitions, assumptions, and failure traps per module.
-   - **Anki Flashcards (`.csv` + `.md`, fallback or explicit request):** Two-column `Front,Back` CSV ready for Anki import plus readable Markdown cards, citing exact local filenames/pages.
+   - **Anki / AnkiDroid Flashcards (`.tsv`/`.csv` + `.md`, fallback or explicit request):** Use `scripts/anki_sync.py` or a clean UTF-8 two-column `Front` / `Back` `.tsv` (or `.csv`) ready for **AnkiDroid -> Import**, plus readable Markdown cards citing exact local filenames/pages.
+     - **Multiple-Choice (MCQ) Card Rule:** Put the question stem and choices (`A)` through `D)`, separated by `<br>`) ONLY in the `Front` column (never reveal the answer on `Front`). Always place the **correct answer letter and text first** in the `Back` column (for example, `<b>B) ...</b>`), followed by a brief source-grounded explanation and citation (`<br>Source: <filename>, p. X`). Before finishing, verify every generated row has both a non-empty `Front` and a non-empty `Back` containing the answer.
+     - **Android Offline Note:** Do not run `pip install pypdf` or `pip install python-docx` over HTTPS on Android (Bionic OpenSSL 3/4 mismatches can break `pip` SSL). Read already-extracted `COURSE_INDEX.md`, `notes/summaries/`, and `pages/` first, or use **AGY Office Studio (Rust ARM64)** for offline Office/PDF work.
 
 ## Step 3: Write Output and Refresh Panel
 
-Write deliverables to `<course_dir>/notes/study-sets/<slug>.md` (and `.csv` for Anki exports). Cite exact source filenames from `sources/` or `pages/` on every key answer or card, and remind the student they can verify or toggle sources anytime in the **Study Sources** side-pane tab.
+Write deliverables to `<course_dir>/notes/study-sets/<slug>.md` (and `.tsv`/`.csv` for AnkiDroid exports). Cite exact source filenames from `sources/` or `pages/` on every key answer or card, and remind the student they can verify or toggle sources anytime in the **Study Sources** side-pane tab.
 
 ## Step 4: Cheatsheet Whitespace & Packing QA
 

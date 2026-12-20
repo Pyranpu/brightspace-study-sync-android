@@ -12,7 +12,7 @@
 
 Turn messy Brightspace exports into exam-ready cheat sheets, AnkiDroid decks, and source-checked NotebookLM study hubs directly on your Android phone with zero PC required.
 
-`Release: v0.7.2-android` | `License: MIT` | `Platform: Android ARM64 (Bionic)` | `Cost: Free & Open Source`
+`Release: v0.1.0` | `Desktop Parity: v0.7.2` | `License: MIT` | `Platform: Android ARM64 (Bionic)` | `Cost: Free & Open Source`
 
 **[Antigravity for Android](https://github.com/Yhoanes/antigravity-android)** | **[Android Plugin Marketplace](https://github.com/Yhoanes/antigravity-android-plugins)** | **[Android Setup Guide](extensions/android/ANDROID.md)** | **[User Guide](docs/USER_GUIDE.md)** | **[Release Notes](CHANGELOG.md)** | **[Desktop Edition](https://github.com/Pyranpu/brightspace-study-sync)**
 
@@ -149,9 +149,17 @@ Outputs are written to `dist/brightspace-study-sync-android.tar.gz` and `dist/ca
 
 ---
 
+## Versioning & Desktop Parity
+
+This Android plugin tracks its own version numbers independently from the desktop plugin (`Pyranpu/brightspace-study-sync`). Every release records the exact desktop version it was ported or synced from (`desktopBaseVersion` in `plugin.json` and `desktop_base_version` in `dist/catalog_entry.json`).
+
+- **Current Android Release:** `v0.1.0`
+- **Desktop Plugin Base Moved Over:** [`Pyranpu/brightspace-study-sync` `v0.7.2`](https://github.com/Pyranpu/brightspace-study-sync)
+
 ## Guides & Links
 
 - **[Android Setup Guide](extensions/android/ANDROID.md):** Quick-start checklist, `/sdcard` storage permissions, and marketplace packaging notes.
+- **[Linear Setup Walkthrough](docs/SETUP_GUIDE.md):** Step-by-step Android install, `/setup`, and `/setupfull` guide.
 - **[User Guide](docs/USER_GUIDE.md):** Full 9-module reference, Cheat-Learn active practice playbook, and Academic Integrity strictness levels.
 - **Desktop Edition:** [Pyranpu/brightspace-study-sync](https://github.com/Pyranpu/brightspace-study-sync) (Windows, macOS, and Linux edition with PowerShell installer and full screenshot gallery).
-- **[Release Notes](CHANGELOG.md):** Full version history across every release.
+- **[Release Notes](CHANGELOG.md):** Independent Android release history plus inherited desktop history.

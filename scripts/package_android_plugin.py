@@ -58,6 +58,7 @@ def build_android_bundle(repo_root: Path, out_dir: Path) -> tuple[Path, Path]:
         raise FileNotFoundError(f"Missing plugin.json under {repo_root}")
     meta = json.loads(plugin_json.read_text(encoding="utf-8"))
     version = str(meta.get("version") or "0.0.0").strip()
+    desktop_base_version = str(meta.get("desktopBaseVersion") or "").strip()
     plugin_name = str(meta.get("name") or "brightspace-study-sync").strip()
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -81,14 +82,16 @@ def build_android_bundle(repo_root: Path, out_dir: Path) -> tuple[Path, Path]:
             file_count += 1
 
     sha256 = hashlib.sha256(archive_path.read_bytes()).hexdigest()
-    catalog_entry = {
+    catalog_version = version if version.endswith("-android") else f"{version}-android"
+    catalog_entry: dict[str, object] = {
         "id": f"antigravity-plugins-official/plugin/{plugin_name}",
-        "name": meta.get("displayName") or "Brightspace Study Sync",
-        "version": f"{version}-android",
+        "name": meta.get("displayName") or "Brightspace Study Sync (Android)",
+        "version": catalog_version,
+        "desktop_base_version": desktop_base_version,
         "platform": "android-arm64-bionic",
         "runtime": "python3-stdlib",
         "description": meta.get("description") or "",
-        "repository": meta.get("repository") or "https://github.com/Pyranpu/brightspace-study-sync",
+        "repository": meta.get("repository") or "https://github.com/Pyranpu/brightspace-study-sync-android",
         "archive": archive_path.name,
         "sha256": sha256,
         "file_count": file_count,
