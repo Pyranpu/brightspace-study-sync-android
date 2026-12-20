@@ -94,7 +94,7 @@ if [ "${TARGET}" = "android" ]; then
   TARGET="antigravity"
 fi
 
-REPO_URL="https://github.com/Pyranpu/brightspace-study-sync.git"
+REPO_URL="https://github.com/Pyranpu/brightspace-study-sync-android.git"
 case "${REF}" in
   v[0-9]*)
     TAR_URL="https://github.com/Pyranpu/brightspace-study-sync/archive/refs/tags/${REF}.tar.gz"
@@ -456,7 +456,7 @@ if [ "${TARGET}" = "claude" ] || [ "${TARGET}" = "both" ]; then
   printf "${C_YELLOW}Next in Claude Code:${C_RESET}\n"
   printf "${C_CYAN}  1. Installed   : ${C_WHITE}Skills already synced to ~/.claude/skills/${C_RESET}\n"
   printf "${C_CYAN}  2. Start       : ${C_WHITE}cd %s && claude, then run /course-init${C_RESET}\n" "${STARTER_DIR}"
-  printf "${C_CYAN}  3. Marketplace : ${C_WHITE}(Alternative) /plugin marketplace add Pyranpu/brightspace-study-sync${C_RESET}\n"
+  printf "${C_CYAN}  3. Marketplace : ${C_WHITE}(Alternative) /plugin marketplace add Pyranpu/brightspace-study-sync-android${C_RESET}\n"
 fi
 if [ "${TARGET}" = "standalone" ]; then
   LAUNCHER_SH="${STANDALONE_DIR}/start-study-panel.sh"
