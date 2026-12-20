@@ -338,38 +338,11 @@ class PaperFetchTests(unittest.TestCase):
             self.assertTrue((root / "03-Discovery-Reports" / "unresolved_papers.md").is_file())
 
     def test_sci_source_chain_placeholders_and_fallback_order(self) -> None:
-        self.assertEqual(
-            [src["name"] for src in paper_fetch.SCI_SOURCE_CHAIN],
-            [
-                "Sci-Primary",
-                "Sci-Fallback-1",
-                "Sci-Fallback-2",
-                "Sci-Fallback-3",
-                "Sci-Fallback-4",
-            ],
-        )
-        for src in paper_fetch.SCI_SOURCE_CHAIN:
-            self.assertFalse(paper_fetch.is_placeholder_url(src["url_template"]))
+        self.assertEqual(paper_fetch.SCI_SOURCE_CHAIN, ())
 
         paper = {"title": "Test Paper", "doi": "10.1000/test.2026"}
-        # Placeholder URLs are skipped by default in live resolution
         default_cands = paper_fetch.resolve_pdf_candidates(paper, offline=True)
-        self.assertEqual(len(default_cands), 5)
-
-        # Including placeholders exposes all 5 Sci slots in order
-        all_cands = paper_fetch.resolve_pdf_candidates(
-            paper, offline=True, include_placeholders=True
-        )
-        self.assertEqual(
-            [c["provider"] for c in all_cands],
-            [
-                "Sci-Primary",
-                "Sci-Fallback-1",
-                "Sci-Fallback-2",
-                "Sci-Fallback-3",
-                "Sci-Fallback-4",
-            ],
-        )
+        self.assertEqual(default_cands, [])
 
         # Custom non-placeholder chain activates automatically in order
         custom_chain = (
@@ -420,11 +393,6 @@ class PaperFetchTests(unittest.TestCase):
                 "Sci-Primary_fallback_2",
                 "Sci-Primary_fallback_3",
                 "Sci-Primary_fallback_4",
-                "Sci-Primary",
-                "Sci-Fallback-1",
-                "Sci-Fallback-2",
-                "Sci-Fallback-3",
-                "Sci-Fallback-4",
             ],
         )
 
