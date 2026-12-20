@@ -4,7 +4,7 @@
 
 <br />
 
-[https://pyranpu-page-counter.netlify.app/.netlify/functions/pageviews?repo=brightspace-study-sync-android]
+<img src="https://pyranpu-page-counter.netlify.app/.netlify/functions/pageviews?repo=brightspace-study-sync-android" alt="Page views" />
 
 # Brightspace Study Sync (Android)
 
