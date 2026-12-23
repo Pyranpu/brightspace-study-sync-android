@@ -1,38 +1,32 @@
-# Brightspace Study Sync for Antigravity Android
+# Brightspace Study Sync for Google Antigravity Mobile (Android)
 
-`Release: v0.1.0` | `Ported from Desktop: v0.7.2`
+`Release: v0.2.0` | `Ported from Desktop: v0.7.2`
 
-Run **Brightspace Study Sync** natively on Android inside **[Antigravity for Android (by Yhoanes)](https://github.com/Yhoanes/antigravity-android)** with zero PC required.
+Run **Brightspace Study Sync** on Android using the official **[Google Antigravity](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** mobile app (Android 14+, Remote Control + Remote Agents), or offline via pure-Python standalone mode.
 
-Because every core script in Brightspace Study Sync uses **Python 3.10+ standard library only** (zero x86 binaries and zero Electron sidecars), it runs directly inside Android Bionic/ARM64 userspace alongside the built-in Study Sources Panel.
+## Official Mobile Modes & Compatibility
 
-## What Works on Android (and What Stays Desktop-Only)
-
-| Feature | Android Status | Notes |
+| Feature | Android Mobile Status | Notes |
 | :--- | :--- | :--- |
-| **1-Click Brightspace ZIP Course Sync** | Supported | Drops straight into `/sdcard/Documents/Brightspace-Courses` (or `~/Documents/Brightspace-Courses`) |
-| **Study Sources Panel (MCP App + `127.0.0.1:9495`)** | Supported | Works natively inside Antigravity for Android and in mobile browsers |
-| **NotebookLM Instructions, Lock Levels & Studio Prompts** | Supported | Full 3-level strictness lock and prompt generation |
-| **Exam Cheat Sheets & Markdown Study Guides** | Supported | Optional `python-docx` or Yhoanes's **AGY Office Studio (Rust ARM64)** for offline `.docx` / `.xlsx` / `.pdf` |
-| **Research & OpenAlex / Unpaywall Paper Fetcher** | Supported | Pure stdlib HTTP + DOI routing |
-| **AnkiConnect & Zotero Desktop** | Desktop Only | Requires Desktop Anki (`127.0.0.1:8765`) or Desktop Zotero; export `.apkg`/`.tsv` and import into AnkiDroid on mobile |
+| **Official Antigravity App (Google Play)** | Supported | Android 14+; one-handed approvals, push notifications (`Needs you` / `Finished runs`), two-pane layout on foldables & tablets |
+| **Remote Control (Paired PC/Mac/Linux)** | Supported | QR-code pairing over encrypted WebRTC; full `/` skills, live diffs, and forwarded `127.0.0.1:9495` Study Sources Panel |
+| **Remote Agents (Cloud, Zero PC)** | Supported | Runs in Google-managed cloud environments with connected GitHub repos and official Google Workspace plugins |
+| **Brightspace ZIP Sorting & Quiz Stripping** | Supported | Works via Remote Control, Remote Agents, or local Python 3.10+ stdlib (`course_sync.py`) |
+| **NotebookLM Instructions & Lock Levels** | Supported | Full 3-level strictness lock and Studio prompt generation |
+| **AnkiDroid Flashcards (`.tsv` / `.csv`)** | Supported | Exports UTF-8 `.tsv`/`.csv` with verified MCQ `Front` (A-D) and `Back` (bold answer + citation) for **AnkiDroid -> Import** |
+| **Zotero Citations** | Supported | Uses **Zotero Web API** or offline CSL-JSON alongside the Zotero Android app (desktop local connector `127.0.0.1:23119` stays desktop-only) |
+| **Offline Standalone Browser Mode (Termux)** | Optional | Pure Python 3.10+ stdlib runs `127.0.0.1:9495` locally on-device with `termux-open` / `termux-clipboard-set` helpers |
 
-## Quick Install Inside Antigravity for Android
+## Quick Setup (Official Google Antigravity App)
 
-1. Install **[Antigravity for Android](https://github.com/Yhoanes/antigravity-android)** and grant storage access (`MANAGE_EXTERNAL_STORAGE`).
-2. Make sure Python 3.10+ is installed in the in-app terminal (`pkg install python` if needed).
-3. Run the Android installer inside the Antigravity for Android terminal (pointing `--ref` at your fork branch once pushed, or running `bash install.sh --target android` from a local clone):
+1. Install **[Google Antigravity](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** from Google Play and sign in with your Google Account.
+2. Install **Brightspace Study Sync** on your paired computer (`agy plugin install https://github.com/Pyranpu/brightspace-study-sync-android`) or place it in `.agents/plugins/brightspace-study-sync/` in a GitHub repo for Remote Agents.
+3. Open **Settings -> Manage plugins** inside Google Antigravity on Android and enable **Brightspace Study Sync** (plus Google Drive, Docs, Sheets, Slides, and GitHub as needed).
+4. Start a new thread in the mobile composer and type `/setup`.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/Pyranpu/brightspace-study-sync-android/main/install.sh | bash -s -- --target android
-```
+## Build a Release Archive
 
-4. Reload Antigravity for Android, open **Customizations -> Plugins**, and enable **Brightspace Study Sync**.
-5. Open `/sdcard/Documents/Brightspace-Courses` as your project, start a new chat, and type `/setup`.
-
-## Build an Android Marketplace Archive (`antigravity-android-plugins`)
-
-To package a clean Bionic/ARM64 `.tar.gz` bundle (with LF line endings, `python3` command normalization, and a ready-to-use `catalog_entry.json` snippet for `Yhoanes/antigravity-android-plugins`), run:
+To package a clean LF / `python3`-normalized `.tar.gz` bundle and `dist/catalog_entry.json`:
 
 ```bash
 python3 scripts/package_android_plugin.py

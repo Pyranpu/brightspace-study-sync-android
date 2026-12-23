@@ -3624,13 +3624,11 @@ def cmd_setup_check(args: argparse.Namespace) -> int:
                     "detail": (
                         "/sdcard/Documents/Brightspace-Courses writable"
                         if sdcard_writable
-                        else "Grant MANAGE_EXTERNAL_STORAGE or use ~/Documents/Brightspace-Courses"
+                        else "Using app/home storage (or enable storage access for /sdcard/Documents)"
                     ),
                 },
-                {"name": "AGY Office Studio", "status": "ready" if (plugins_dir / "agy-office-studio").is_dir() else "not_installed", "detail": "Optional offline .docx/.xlsx/.pptx/.pdf (Rust ARM64)"},
-                {"name": "GitHub MCP", "status": "ready" if (plugins_dir / "github").is_dir() else "not_installed", "detail": "Optional ARM64 GitHub MCP + Bionic git/gh OAuth"},
-                {"name": "Chrome DevTools (Android)", "status": "ready" if (plugins_dir / "chrome-devtools").is_dir() else "not_installed", "detail": "Optional on-device Chromium handoff (127.0.0.1:9222)"},
-                {"name": "AGY Device Hub", "status": "ready" if (plugins_dir / "agy-device-hub").is_dir() else "not_installed", "detail": "Optional phone-to-PC folder sync bridge"},
+                {"name": "AnkiDroid Export", "status": "ready", "detail": "Local UTF-8 .tsv/.csv export for AnkiDroid import"},
+                {"name": "GitHub Plugin", "status": "ready" if (plugins_dir / "github").is_dir() else "not_installed", "detail": "Optional official GitHub plugin (Settings -> Manage plugins)"},
             ]
         )
     rows.extend(

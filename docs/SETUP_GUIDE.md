@@ -6,87 +6,82 @@
 
 </div>
 
-This linear 5-minute tutorial takes you from zero to your first organized Brightspace course, NotebookLM hub, and Study Panel launch natively on your Android phone with zero PC required.
+This linear 5-minute guide gets **Brightspace Study Sync** running on your phone using the official **[Google Antigravity](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** Android app.
 
 ---
 
-## Step 0: Get Antigravity for Android (Free, Zero PC Required)
+## Step 0: Install the Official Google Antigravity App
 
-If you already have **Antigravity for Android** installed, jump straight to Step 1.
+1. Download **[Google Antigravity](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** from Google Play (Android 14+ on phones, foldables, and tablets).
+2. Sign in with your **personal Google Account** (or an eligible Google Workspace account with remote features enabled).
 
-1. Download and install **[Antigravity for Android](https://github.com/Yhoanes/antigravity-android)** (APK).
-2. Grant **All Files Access** (`MANAGE_EXTERNAL_STORAGE`) when prompted so Antigravity can read Brightspace `.zip` files from `/sdcard/Download` and save your courses in `/sdcard/Documents/Brightspace-Courses`.
-3. Launch **Antigravity for Android** and sign in with your **personal Gmail account** (avoid `.edu` or school Workspace accounts, which often block consumer apps and student promos).
-4. Open the in-app terminal and make sure **Python 3.10+** is installed:
+---
+
+## Step 1: Pick How You Want to Run It
+
+### Option A: Remote Control (Paired Desktop or Laptop, Recommended)
+
+Run all local Python scripts, Brightspace ZIP sorting, and the forwarded `127.0.0.1:9495` Study Sources Panel on your computer while controlling everything one-handed from your phone:
+
+1. On your computer, install **Brightspace Study Sync** once:
    ```bash
-   pkg install python
+   agy plugin install https://github.com/Pyranpu/brightspace-study-sync-android
    ```
-   Core scripts use only the Python 3.10+ standard library (zero external packages required).
+   *(Or run `install.ps1` on Windows PowerShell / `install.sh` on macOS & Linux, which places the plugin in `~/.gemini/config/plugins/brightspace-study-sync`.)*
+2. Open **Google Antigravity** on your Android phone and scan the QR code from your desktop app to pair over encrypted Remote Control.
+3. On your phone, open **Settings -> Manage plugins -> `<Your Computer> plugins`** and enable **Brightspace Study Sync**.
 
----
+### Option B: Remote Agents (Cloud, Zero Computer Needed)
 
-## Step 1: Install Brightspace Study Sync for Android (30 Seconds)
+Run tasks in Google-managed cloud environments even when your laptop is closed:
 
-**Option A: From the Antigravity for Android Terminal (Recommended):**
-```bash
-curl -fsSL https://raw.githubusercontent.com/Pyranpu/brightspace-study-sync-android/main/install.sh | bash -s -- --target android
-```
-*(Or clone locally with `gh repo clone Pyranpu/brightspace-study-sync-android ~/.brightspace-src && bash ~/.brightspace-src/install.sh --target android`.)*
-
-The installer auto-detects Android, normalizes `mcp_config.json` and `hooks/hooks.json` to `python3`, creates `/sdcard/Documents/Brightspace-Courses`, and skips desktop-only `systemd` services.
+1. Switch the top device switcher in the official **Google Antigravity** Android app to **Remote Agents**.
+2. Open **Settings -> Manage plugins -> Remote plugins** and connect **Google Drive**, **Docs**, **Sheets**, **Slides**, and **GitHub**.
+3. Place this plugin inside `.agents/plugins/brightspace-study-sync/` in your connected GitHub study repository.
 
 <details>
-<summary>Other Install Paths (Standalone Mobile Browser Mode at 127.0.0.1:9495 or Desktop Edition)</summary>
+<summary>Option C: Optional Local Termux / Standalone Mobile Browser Mode (127.0.0.1:9495)</summary>
 
-**Standalone Mobile Browser Mode (Local Dashboard at `127.0.0.1:9495` without running the IDE agent):**
+If you want to run the pure-Python Study Sources Panel completely offline on Android (for example inside Termux):
+
 ```bash
+pkg install python
 curl -fsSL https://raw.githubusercontent.com/Pyranpu/brightspace-study-sync-android/main/install.sh | bash -s -- --target standalone
 ~/.brightspace-study-sync/start-study-panel.sh
 ```
-Open `http://127.0.0.1:9495` in Chrome or Firefox on your phone and drop your Brightspace Table of Contents `.zip` onto **Import Brightspace ZIP** in Course Library to create your first course immediately.
-
-**Desktop Edition (Windows, macOS, Linux):** See [Pyranpu/brightspace-study-sync](https://github.com/Pyranpu/brightspace-study-sync) for the PowerShell and macOS/Linux desktop installer.
+Open `http://127.0.0.1:9495` in Chrome or Firefox on your phone and drop your Brightspace Table of Contents `.zip` onto **Import Brightspace ZIP**.
 
 </details>
 
-**After installing:**
-1. **Reload (or reopen) Antigravity for Android.**
-2. Open **Customizations -> Plugins**, switch to **Installed**, and enable **Brightspace Study Sync**.
-3. Open `/sdcard/Documents/Brightspace-Courses` as your Project.
-
 ---
 
-## Step 2: Run `/setup` & Import Your First Course (Works Offline, Zero Extra Sign-Ins)
+## Step 2: Run `/setup` & Import Your First Course
 
-Start a new chat inside your `Brightspace-Courses` project and type:
+Open a new thread in the official **Google Antigravity** mobile composer (targeting your paired computer or Remote Agent) and type:
 
 ```text
 /setup
 ```
 
-`/setup` runs silent Android environment checks (Python 3, `/sdcard` storage access, NotebookLM, Google Drive, and Android companion plugins) and gives you a plain-English menu starting with **Import your first Brightspace course**:
+`/setup` runs silent connection checks and gives you a plain-English menu starting with **Import your first Brightspace course**:
 
-1. Open your course in your phone browser, go to **Table of Contents**, and tap **Download** once to save the full-course `.zip` to `/sdcard/Download`.
-2. Tell `/setup` you want to import your first course and share the ZIP path or filename.
-3. Antigravity unzips it locally on your phone in seconds, skips graded quizzes and external homework links, sorts your lecture PDFs and HTML pages cleanly into `sources/` and `pages/`, and builds your `COURSE_INDEX.md` and `notebooklm_custom_instructions.txt`.
+1. Open your course in Brightspace, go to **Table of Contents**, and tap **Download** once to save the full-course `.zip`.
+2. Tell `/setup` what you downloaded and approve the run with one tap.
+3. Brightspace Study Sync unzips it, skips graded quizzes and external homework links, sorts lecture PDFs and HTML pages cleanly into `sources/` and `pages/`, and builds `COURSE_INDEX.md` and `notebooklm_custom_instructions.txt`.
 
-*(For full multi-course setup or choosing between **Local + Online (Hybrid)**, **Local Only (On-Device Phone Storage)**, and **Online Only (Browser & Drive)**, you can also run `/setupfull course` on Line 1.)*
-
----
-
-## Step 3: Optional 1-Click Upgrades (NotebookLM, Google Drive & Android Companions)
-
-Once your first course is organized on your phone, connect your cloud study tools or native ARM64 companions whenever you are ready:
-
-1. **NotebookLM & Google Drive:** Ask `/setup` to connect **NotebookLM** or **Google Drive** one step at a time. In NotebookLM, upload only primary files from `sources/` and `pages/` (never `COURSE_INDEX.md`, `DEADLINES.md`, or `03-Discovery-Reports/`) and paste `notebooklm_custom_instructions.txt` into **Configure Chat > Custom**.
-2. **Study Panel (`127.0.0.1:9495`):** Ask Antigravity `"Open the Study Sources panel"` to view clickable Course Tiles, check your strictness level (`Level 1`, `Level 2`, or `Level 3`), and copy grounded context packets or Studio presets.
-3. **Optional Android Companion Plugins:** Run `/setupfull plugins` on Line 1 to add native ARM64 plugins from **Customizations -> Marketplace (Built for Android)** (`AGY Office Studio`, `GitHub MCP`, `Chrome DevTools (Android)`, `AGY Device Hub`, `tokrim`), set up **AnkiDroid** local `.tsv`/`.csv` import, or configure **Zotero Web API**.
+*(For full companion plugin, multi-course, or research-paper onboarding, type `/setupfull` on Line 1.)*
 
 ---
 
-## Next Steps: Full Playbook & Reference
+## Step 3: Mobile Study Flows (NotebookLM, AnkiDroid & Study Panel)
 
-Ready to go deeper? Everything beyond your first 5 minutes lives in the **[Master User Guide](USER_GUIDE.md)**:
-- All **9 shipped modules** in plain When/Why/How format (Cheat Sheets, AnkiDroid `.tsv`/`.csv` + Image Occlusion, Local Slide Figure Extraction, Word/Excel builds with AGY Office Studio, Style Matching, Zotero Web API, Notion Hub, and Auto AI Disclosure Logs).
-- The **Google Drive "Ask Gemini" Cheat-Learn Active Practice Loop** and **Student Plan Quota & Privacy Survival Box**.
-- Optional phone-to-PC sync via **GitHub MCP**, **Google Drive**, or **AGY Device Hub (Rescue Bridge)**.
+1. **NotebookLM & Google Drive:** Connect Google Drive under **Settings -> Manage plugins** on Android. Upload only primary files from `sources/` and `pages/` to NotebookLM (never `COURSE_INDEX.md`, `DEADLINES.md`, or `03-Discovery-Reports/`) and paste `notebooklm_custom_instructions.txt` into **Configure Chat > Custom**.
+2. **Study Sources Panel (`127.0.0.1:9495`):** Ask Antigravity `"Open the Study Sources panel"` and view the forwarded localhost panel right inside Antigravity Mobile (using browser takeover whenever you need to sign in or click through).
+3. **AnkiDroid Multiple-Choice Flashcards:** Ask Antigravity to build an Anki/AnkiDroid deck from your lecture PDFs. It exports a UTF-8 `.tsv`/`.csv` with A-D options on `Front` and the bold answer + slide citation on `Back`, ready for **AnkiDroid -> Import**.
+4. **Updating Later:** Whenever a new version ships, just open Antigravity on your phone and say: *"Update Brightspace Study Sync to the latest version."*
+
+---
+
+## Next Steps
+
+Ready to go deeper? Check the **[Master User Guide](USER_GUIDE.md)** for all 9 shipped modules, the Google Drive "Ask Gemini" Cheat-Learn active practice loop, and Academic Integrity strictness levels.

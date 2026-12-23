@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package Brightspace Study Sync into a Bionic/ARM64-ready archive for Antigravity for Android."""
+"""Package Brightspace Study Sync into a clean LF/python3 archive for Google Antigravity Mobile and Android."""
 
 from __future__ import annotations
 
@@ -88,14 +88,14 @@ def build_android_bundle(repo_root: Path, out_dir: Path) -> tuple[Path, Path]:
         "name": meta.get("displayName") or "Brightspace Study Sync (Android)",
         "version": catalog_version,
         "desktop_base_version": desktop_base_version,
-        "platform": "android-arm64-bionic",
+        "platform": "android-official",
         "runtime": "python3-stdlib",
         "description": meta.get("description") or "",
         "repository": meta.get("repository") or "https://github.com/Pyranpu/brightspace-study-sync-android",
         "archive": archive_path.name,
         "sha256": sha256,
         "file_count": file_count,
-        "optional_toolchain_hint": "pkg install python",
+        "official_app_url": "https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity",
     }
     catalog_path.write_text(json.dumps(catalog_entry, indent=2) + "\n", encoding="utf-8")
     return archive_path, catalog_path

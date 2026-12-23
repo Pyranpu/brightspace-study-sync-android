@@ -48,7 +48,7 @@ If the user did not specify what to build, ask concisely (or suggest defaults fr
    - **One-Page Cheat Sheet (`.md`):** High-density equations, definitions, assumptions, and failure traps per module.
    - **Anki / AnkiDroid Flashcards (`.tsv`/`.csv` + `.md`, fallback or explicit request):** Use `scripts/anki_sync.py` or a clean UTF-8 two-column `Front` / `Back` `.tsv` (or `.csv`) ready for **AnkiDroid -> Import**, plus readable Markdown cards citing exact local filenames/pages.
      - **Multiple-Choice (MCQ) Card Rule:** Put the question stem and choices (`A)` through `D)`, separated by `<br>`) ONLY in the `Front` column (never reveal the answer on `Front`). Always place the **correct answer letter and text first** in the `Back` column (for example, `<b>B) ...</b>`), followed by a brief source-grounded explanation and citation (`<br>Source: <filename>, p. X`). Before finishing, verify every generated row has both a non-empty `Front` and a non-empty `Back` containing the answer.
-     - **Android Offline Note:** Do not run `pip install pypdf` or `pip install python-docx` over HTTPS on Android (Bionic OpenSSL 3/4 mismatches can break `pip` SSL). Read already-extracted `COURSE_INDEX.md`, `notes/summaries/`, and `pages/` first, or use **AGY Office Studio (Rust ARM64)** for offline Office/PDF work.
+     - **Mobile / Offline Note:** Read already-extracted `COURSE_INDEX.md`, `notes/summaries/`, and `pages/` first before installing extra PDF/DOCX packages. For Word/Excel study guides on mobile, use official **Google Docs / Sheets** plugins in **Settings -> Manage plugins** or a paired Remote Control desktop host with `python-docx`.
 
 ## Step 3: Write Output and Refresh Panel
 

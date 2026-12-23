@@ -2,14 +2,22 @@
 
 `brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
 
+## [0.2.0] - 2026-12-23
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.7.2`.
+
+### Changed
+- **Reformatted Around Official Google Antigravity Mobile App (`README.md`, `docs/SETUP_GUIDE.md`, `extensions/android/ANDROID.md`, `skills/setup/SKILL.md`, `skills/setupfull/SKILL.md`, `skills/study-sets/SKILL.md`, `scripts/course_sync.py`, `scripts/package_android_plugin.py`, `install.sh`, `plugin.json`):** Replaced all references to the unofficial reverse-engineered Android port (`Yhoanes/antigravity-android`, `antigravity-android-plugins`, `agy-box`, `AGY Office Studio`, `AGY Device Hub`) with the official **Google Antigravity** mobile app on Google Play (`com.google.android.apps.antigravity`, Android 14+), covering both **Remote Control** (QR-code paired workstation with forwarded `127.0.0.1:9495` Study Sources Panel and browser takeover) and **Remote Agents** (Google-managed cloud environments + **Settings -> Manage plugins**).
+- **Optional Local Termux / Standalone Compatibility Preserved (`scripts/study_panel_mcp.py`, `install.sh`, `README.md`):** Kept pure Python 3.10+ stdlib standalone browser mode (`127.0.0.1:9495`) and AnkiDroid `.tsv`/`.csv` MCQ export intact without tying the plugin to any unofficial APK.
+
 ## [0.1.0] - 2026-12-20
 
 **Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.7.2`.
 
 ### Added
 - **Independent Android Plugin Versioning (`plugin.json`, `.claude-plugin/plugin.json`, `scripts/package_android_plugin.py`, `dist/catalog_entry.json`, `README.md`, `extensions/android/ANDROID.md`):** Established separate Android edition version tracking starting at `0.1.0` (`0.1.0-android` in marketplace catalog metadata) with explicit `desktopBaseVersion` / `desktop_base_version` tracking (`0.7.2`) and repository URLs pointing to `Pyranpu/brightspace-study-sync-android`.
-- **Android-Native `/setup` & `/setupfull` Skills (`skills/setup/SKILL.md`, `skills/setupfull/SKILL.md`, `docs/SETUP_GUIDE.md`):** Revised Antigravity setup commands for ARM64 Bionic userspace (`python3`, `pkg install python git nodejs`, `/sdcard/Documents/Brightspace-Courses`, `/sdcard/Download`, `MANAGE_EXTERNAL_STORAGE`), replaced desktop-only companion instructions (AnkiConnect, Zotero Desktop local connector, Windows/macOS package managers) with Android-native workflows (**AnkiDroid** `.tsv`/`.csv` import, **Zotero Web API** + offline CSL-JSON, and ARM64 Marketplace companions **AGY Office Studio**, **GitHub MCP**, **Chrome DevTools (Android)**, **AGY Device Hub**, and `tokrim`).
-- **Android-Aware `setup-check` (`scripts/course_sync.py`):** Added `_is_android()` detection to `cmd_setup_check` so running `/setup` on Android checks `/sdcard/Documents` writability and Android-native companion plugins (`AGY Office Studio`, `GitHub MCP`, `Chrome DevTools (Android)`, `AGY Device Hub`) instead of desktop-only `Local Bridge (FxckMcp)`.
+- **Android-Native `/setup` & `/setupfull` Skills (`skills/setup/SKILL.md`, `skills/setupfull/SKILL.md`, `docs/SETUP_GUIDE.md`):** Initial Android setup command adaptation and AnkiDroid multiple-choice Front/Back card contract.
+- **Android-Aware `setup-check` (`scripts/course_sync.py`):** Added `_is_android()` detection to `cmd_setup_check` for Android storage and mobile plugin checks.
 
 ---
 

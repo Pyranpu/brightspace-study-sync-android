@@ -31,7 +31,7 @@ class AndroidCompatTests(unittest.TestCase):
             self.assertTrue(study_panel_mcp._is_android())
         with mock.patch.dict(os.environ, {"PREFIX": "/data/data/com.termux/files/usr"}, clear=True):
             self.assertTrue(study_panel_mcp._is_android())
-        with mock.patch.dict(os.environ, {"PREFIX": "/data/user/0/com.yhoanes.antigravity/files/usr"}, clear=True):
+        with mock.patch.dict(os.environ, {"PREFIX": "/data/user/0/com.google.android.apps.antigravity/files/usr"}, clear=True):
             self.assertTrue(study_panel_mcp._is_android())
 
     def test_android_reveal_source_never_crashes_without_xdg_open(self) -> None:
@@ -121,10 +121,11 @@ class AndroidCompatTests(unittest.TestCase):
             self.assertTrue(catalog_path.is_file())
 
             catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-            self.assertEqual(catalog["platform"], "android-arm64-bionic")
-            self.assertEqual(catalog["version"], "0.1.0-android")
+            self.assertEqual(catalog["platform"], "android-official")
+            self.assertEqual(catalog["version"], "0.2.0-android")
             self.assertEqual(catalog["desktop_base_version"], "0.7.2")
             self.assertEqual(catalog["repository"], "https://github.com/Pyranpu/brightspace-study-sync-android")
+            self.assertIn("com.google.android.apps.antigravity", catalog["official_app_url"])
             self.assertGreater(catalog["file_count"], 20)
 
             with tarfile.open(archive_path, "r:gz") as tf:
@@ -142,7 +143,7 @@ class AndroidCompatTests(unittest.TestCase):
                 self.assertNotIn(b"\r\n", hooks_raw)
                 self.assertIn(b'"command": "python3 -X utf8 scripts/claude_hooks.py', hooks_raw)
 
-    def test_android_setup_check_reports_android_companions_and_storage(self) -> None:
+    def test_android_setup_check_reports_official_mobile_rows(self) -> None:
         import contextlib
         import io
 
@@ -157,20 +158,20 @@ class AndroidCompatTests(unittest.TestCase):
         self.assertTrue(payload["android"])
         names = {item["name"] for item in payload["items"]}
         self.assertIn("Android Storage", names)
-        self.assertIn("AGY Office Studio", names)
-        self.assertIn("GitHub MCP", names)
-        self.assertIn("Chrome DevTools (Android)", names)
-        self.assertIn("AGY Device Hub", names)
+        self.assertIn("AnkiDroid Export", names)
+        self.assertIn("GitHub Plugin", names)
+        self.assertNotIn("AGY Office Studio", names)
+        self.assertNotIn("AGY Device Hub", names)
         self.assertNotIn("Local Bridge (FxckMcp)", names)
 
-    def test_android_setup_skills_suit_android_env_and_have_no_em_dashes(self) -> None:
-        for rel in ("skills/setup/SKILL.md", "skills/setupfull/SKILL.md", "docs/SETUP_GUIDE.md"):
+    def test_official_antigravity_mobile_docs_and_skills_clean(self) -> None:
+        for rel in ("README.md", "skills/setup/SKILL.md", "skills/setupfull/SKILL.md", "docs/SETUP_GUIDE.md", "extensions/android/ANDROID.md"):
             text = (REPO_ROOT / rel).read_text(encoding="utf-8")
             self.assertNotIn("\u2014", text, f"Found em dash in {rel}")
-            self.assertIn("/sdcard/Documents/Brightspace-Courses", text)
-            self.assertIn("AGY Office Studio", text)
+            self.assertIn("Settings -> Manage plugins", text, f"Missing official Manage plugins flow in {rel}")
+            for banned in ("Yhoanes", "antigravity-android-plugins", "AGY Office Studio", "AGY Device Hub", "agy-box"):
+                self.assertNotIn(banned, text, f"Found unofficial reference {banned!r} in {rel}")
         setupfull_text = (REPO_ROOT / "skills/setupfull/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("pkg install python", setupfull_text)
         self.assertIn("AnkiDroid", setupfull_text)
         self.assertIn("ZOTERO_LOCAL", setupfull_text)
 

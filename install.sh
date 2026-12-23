@@ -48,7 +48,7 @@ while [ "$#" -gt 0 ]; do
       ;;
     --ref)
       if [ "$#" -lt 2 ]; then
-        echo "Error: --ref requires a branch or tag name (e.g. v0.1.0)." >&2
+        echo "Error: --ref requires a branch or tag name (e.g. v0.2.0)." >&2
         exit 1
       fi
       REF="$2"
@@ -71,7 +71,7 @@ while [ "$#" -gt 0 ]; do
       shift
       ;;
     -h|--help)
-      echo "Usage: install.sh [--target antigravity|android|claude|both|standalone] [--ref main|v0.1.0] [--courses-root <path>] [--install-dir <path>] [--install-autostart] [--open]"
+      echo "Usage: install.sh [--target antigravity|android|claude|both|standalone] [--ref main|v0.2.0] [--courses-root <path>] [--install-dir <path>] [--install-autostart] [--open]"
       exit 0
       ;;
     *)
@@ -430,26 +430,26 @@ if [ "${HAS_PYTHON_DOCX}" -ne 1 ]; then
 fi
 if [ "${TARGET}" = "antigravity" ] || [ "${TARGET}" = "both" ]; then
   HAS_ANTIGRAVITY=0
-  if [ "${IS_ANDROID}" -eq 1 ] || [ -d "${HOME}/.gemini/antigravity" ] || [ -d "/Applications/Antigravity.app" ] || [ -d "${HOME}/Applications/Antigravity.app" ] || command -v agy >/dev/null 2>&1 || command -v agy-box >/dev/null 2>&1; then
+  if [ "${IS_ANDROID}" -eq 1 ] || [ -d "${HOME}/.gemini/antigravity" ] || [ -d "/Applications/Antigravity.app" ] || [ -d "${HOME}/Applications/Antigravity.app" ] || command -v agy >/dev/null 2>&1; then
     HAS_ANTIGRAVITY=1
   fi
   if [ "${HAS_ANTIGRAVITY}" -ne 1 ]; then
     printf "${C_YELLOW}[!] Google Antigravity App was not detected on this machine yet.${C_RESET}\n"
-    printf "${C_CYAN}    Download free Antigravity App: %s${C_RESET}\n" "https://antigravity.google/download/"
-    printf "${C_GRAY}    Sign in with Continue with Google (personal Gmail recommended).${C_RESET}\n\n"
+    printf "${C_CYAN}    Download official Google Antigravity (Desktop & Mobile): %s${C_RESET}\n" "https://antigravity.google/product/antigravity-mobile/"
+    printf "${C_GRAY}    Sign in with your personal Google Account.${C_RESET}\n\n"
   fi
   if [ "${IS_ANDROID}" -eq 1 ]; then
-    printf "${C_YELLOW}Next in Antigravity for Android:${C_RESET}\n"
-    printf "${C_WHITE}  1. Reload Antigravity for Android (or reopen Customizations -> Plugins)${C_RESET}\n"
-    printf "${C_WHITE}  2. Enable 'Brightspace Study Sync' under Installed Plugins${C_RESET}\n"
-    printf "${C_WHITE}  3. Open '%s' as a Project (grant MANAGE_EXTERNAL_STORAGE if using /sdcard)${C_RESET}\n" "${STARTER_DIR}"
-    printf "${C_WHITE}  4. Start a new chat and type /setup to import your first Brightspace ZIP${C_RESET}\n"
+    printf "${C_YELLOW}Next in Google Antigravity Mobile (Android):${C_RESET}\n"
+    printf "${C_WHITE}  1. Install official Google Antigravity from Google Play (Android 14+)${C_RESET}\n"
+    printf "${C_WHITE}  2. Open Settings -> Manage plugins to enable 'Brightspace Study Sync'${C_RESET}\n"
+    printf "${C_WHITE}  3. Open '%s' (or run standalone Study Panel at 127.0.0.1:9495)${C_RESET}\n" "${STARTER_DIR}"
+    printf "${C_WHITE}  4. Start a new thread and type /setup to import your first Brightspace ZIP${C_RESET}\n"
   else
-    printf "${C_YELLOW}Next in Antigravity:${C_RESET}\n"
-    printf "${C_WHITE}  1. Reload (or open) Antigravity App${C_RESET}\n"
-    printf "${C_WHITE}  2. Open Customizations / Plugins (Installed) and enable 'Brightspace Study Sync'${C_RESET}\n"
-    printf "${C_WHITE}  3. Open '%s' as a Project (Create New Project -> Add Folder)${C_RESET}\n" "${STARTER_DIR}"
-    printf "${C_WHITE}  4. Start a new chat and type /setup to import your first Brightspace ZIP${C_RESET}\n"
+    printf "${C_YELLOW}Next in Google Antigravity (Desktop + Mobile Remote Control):${C_RESET}\n"
+    printf "${C_WHITE}  1. Reload (or open) Google Antigravity App and enable 'Brightspace Study Sync' under Plugins -> Installed${C_RESET}\n"
+    printf "${C_WHITE}  2. Open '%s' as a Project (Create New Project -> Add Folder)${C_RESET}\n" "${STARTER_DIR}"
+    printf "${C_WHITE}  3. Pair your Android phone via QR code in the official Google Antigravity Mobile app${C_RESET}\n"
+    printf "${C_WHITE}  4. Start a new thread on desktop or phone and type /setup to import your first Brightspace ZIP${C_RESET}\n"
   fi
 fi
 if [ "${TARGET}" = "claude" ] || [ "${TARGET}" = "both" ]; then
