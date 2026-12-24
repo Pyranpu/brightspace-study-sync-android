@@ -15,6 +15,7 @@ import {
   applyPanelStyle,
   buildStudioCommandPreview,
   buildStudioPresetPrompt,
+  collectEnabledExtensionCards,
   contrastRatio,
   countSourcesByLocation,
   deriveAccessibleAccentTokens,
@@ -23,8 +24,11 @@ import {
   driveFileUrl,
   driveFolderUrl,
   evaluateAf3TrustBar,
+  evaluateStyleMatch,
   extractCourseSemester,
+  formatExtensionTierLabel,
   formatPinContext,
+  formatStyleFindingPreview,
   isEligiblePrimary,
   itemCategory,
   matchesLocationMode,
@@ -375,10 +379,10 @@ test("v0.7.2 standalone browser mode adapter, ZIP import, theme toggle, and SEP-
 });
 
 test("BSS-038 WCAG AA accent contrast, density layout, ribbon customization, and appearance hooks", () => {
-  const darkTokens = deriveAccessibleAccentTokens("#8F001A", "dark");
+  const darkTokens = deriveAccessibleAccentTokens("#8B1E3F", "dark");
   assert.ok(
     contrastRatio(darkTokens.fgHex, "#16181D") >= 4.5,
-    `Expected dark-mode fg contrast >= 4.5 for #8F001A, got ${contrastRatio(darkTokens.fgHex, "#16181D")}`,
+    `Expected dark-mode fg contrast >= 4.5 for #8B1E3F, got ${contrastRatio(darkTokens.fgHex, "#16181D")}`,
   );
   const lightTokens = deriveAccessibleAccentTokens("#38BDF8", "light");
   assert.ok(
@@ -416,6 +420,29 @@ test("BSS-038 WCAG AA accent contrast, density layout, ribbon customization, and
     "studio-cheat-sheet-row",
   ]) {
     assert.ok(raw.includes(id), `Missing BSS-038 UI hook in dist/panel.html: ${id}`);
+  }
+});
+
+test("BSS-049 evaluateStyleMatch thresholds and Style Match UI hooks in dist/panel.html", () => {
+  const clean = evaluateStyleMatch(96, 0);
+  assert.equal(clean.status, "ok");
+  assert.ok(clean.label.includes("96%"));
+
+  const warn = evaluateStyleMatch(74, 3);
+  assert.equal(warn.status, "warn");
+  assert.ok(warn.label.includes("3 flags"));
+
+  const danger = evaluateStyleMatch(52, 6);
+  assert.equal(danger.status, "danger");
+
+  const raw = fs.readFileSync(distHtmlPath, "utf8");
+  for (const id of [
+    "style-match-bar",
+    "style-score-badge",
+    "style-match-readout",
+    "copy-style-fix-btn",
+  ]) {
+    assert.ok(raw.includes(id), `Missing BSS-049 UI hook in dist/panel.html: ${id}`);
   }
 });
 
@@ -458,5 +485,51 @@ test("BSS-039 location counts, Customize Modules, host mode clarity, and Course 
     "ws-chevron",
   ]) {
     assert.ok(raw.includes(id), `Missing BSS-039 UI hook in dist/panel.html: ${id}`);
+  }
+});
+
+test("v0.7.3 extension helpers, findings preview, and dist HTML hooks", () => {
+  assert.equal(formatExtensionTierLabel("first_party"), "Official");
+  assert.equal(formatExtensionTierLabel("dev_optional"), "Dev");
+  assert.equal(formatExtensionTierLabel("community"), "Community");
+
+  const cards = collectEnabledExtensionCards([
+    {
+      id: "alpha",
+      name: "Alpha",
+      tier: "first_party",
+      enabled: true,
+      valid: true,
+      panel_cards: [{ id: "c1", title: "Alpha Card", slot: "launcher", actions: [] }],
+    },
+    {
+      id: "beta",
+      name: "Beta",
+      tier: "community",
+      enabled: false,
+      valid: true,
+      panel_cards: [{ id: "c2", title: "Hidden Card", slot: "launcher", actions: [] }],
+    },
+  ], "launcher");
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].extension_id, "alpha");
+  assert.equal(cards[0].title, "Alpha Card");
+
+  const preview = formatStyleFindingPreview([
+    { line: 4, rule: "banned_phrase", suggestion: "Simplify wording.", quote: "Let us delve into this." },
+  ]);
+  assert.equal(preview[0].loc, "L4");
+  assert.equal(preview[0].rule, "banned_phrase");
+
+  const raw = fs.readFileSync(distHtmlPath, "utf8");
+  for (const id of [
+    "extensions-manager",
+    "extensions-list",
+    "extension-cards-wrap",
+    "extension-cards-grid",
+    "style-findings-details",
+    "style-findings-list",
+  ]) {
+    assert.ok(raw.includes(id), `Missing v0.7.3 UI hook in dist/panel.html: ${id}`);
   }
 });

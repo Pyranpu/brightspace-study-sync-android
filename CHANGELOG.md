@@ -2,6 +2,19 @@
 
 `brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
 
+## [0.3.0] - 2026-12-24
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.7.5`.
+
+### Added
+- **Modular Extension SDK & Mobile-Safe Extensions (`scripts/extension_registry.py`, `scripts/workspace_detect.py`, `extensions/`):** Ported the declarative `extension.json` SDK, compatibility shims in `scripts/`, and mobile-safe bundled extensions (`_template`, `anki`, `claude-code`, `dev-pipeline`, `notion-hub`, `research`, `study-compilers`, `style-linter`). Desktop-only `chrome-brightspace-bridge` is explicitly excluded.
+- **Extensions Manager & Style Match Panel (`ui/`):** Ported refreshed Study Sources UI with Extensions Manager, Style Match score bar, and `#8B1E3F` neutral contrast test update. Android `study_panel_mcp.py` does not expose desktop Chrome Extension Bridge endpoints or pairing tokens, so that Settings row stays hidden automatically on Android.
+- **School-Neutral Starter Style (`skills/build-course-style/`, `docs/USER_GUIDE.md`):** Ported BSS-047 divisions-of-two grid, dual-typeface fallbacks, keylines, University Brand Compliance checklist, and Browser-First Gemini Web Style Library note.
+
+### Changed
+- **BSS-051 Hardening Port (`extensions/`, `templates/global_sync_public/scripts/global_drive_sync.py`):** Ported workspace boundary checks, backslash+quote Drive query escaping, Zotero quoting/JSON error wrapping, OpenAlex/Unpaywall failure reason tracking, AnkiConnect loopback guard + 10 MB Image Occlusion cap, school-neutral `lint_exam_compliance` (keeping backwards-compatible alias), `.docx` zip/XML error handling, and hardened LaTeX stripping in `style_linter.py` while preserving Android `termux-clipboard-set` fallback in `gemini_refine.py`.
+- **Android Core Compatibility Preserved (`scripts/study_panel_mcp.py`, `scripts/course_sync.py`, `extensions/android/ANDROID.md`):** Kept official Google Antigravity Mobile target (`com.google.android.apps.antigravity`), `_is_android()`, `_open_android_target()`, `/sdcard/Documents/Brightspace-Courses` default, official mobile `setup-check` rows, AnkiDroid MCQ contract, and BSSA-009 Drive binding intact.
+
 ## [0.2.0] - 2026-12-23
 
 **Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.7.2`.

@@ -1,6 +1,6 @@
 # Brightspace Study Sync for Google Antigravity Mobile (Android)
 
-`Release: v0.2.0` | `Ported from Desktop: v0.7.2`
+`Release: v0.3.0` | `Ported from Desktop: v0.7.5`
 
 Run **Brightspace Study Sync** on Android using the official **[Google Antigravity](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** mobile app (Android 14+, Remote Control + Remote Agents), or offline via pure-Python standalone mode.
 
@@ -16,6 +16,7 @@ Run **Brightspace Study Sync** on Android using the official **[Google Antigravi
 | **AnkiDroid Flashcards (`.tsv` / `.csv`)** | Supported | Exports UTF-8 `.tsv`/`.csv` with verified MCQ `Front` (A-D) and `Back` (bold answer + citation) for **AnkiDroid -> Import** |
 | **Zotero Citations** | Supported | Uses **Zotero Web API** or offline CSL-JSON alongside the Zotero Android app (desktop local connector `127.0.0.1:23119` stays desktop-only) |
 | **Offline Standalone Browser Mode (Termux)** | Optional | Pure Python 3.10+ stdlib runs `127.0.0.1:9495` locally on-device with `termux-open` / `termux-clipboard-set` helpers |
+| **Modular Extensions & Style Match** | Supported | Bundles mobile-safe extensions (`anki`, `claude-code`, `dev-pipeline`, `notion-hub`, `research`, `study-compilers`, `style-linter`, `_template`) plus transparent Style Match linting. Desktop-only `chrome-brightspace-bridge` is excluded. |
 
 ## Quick Setup (Official Google Antigravity App)
 

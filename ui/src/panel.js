@@ -17,15 +17,19 @@ import {
   buildStudioCommandPreview,
   buildStudioPresetPrompt,
   categoryDisplayName,
+  collectEnabledExtensionCards,
   countSourcesByLocation,
   describeDrivePill,
   describeHostMode,
   driveFileUrl,
   driveFolderUrl,
   evaluateAf3TrustBar,
+  evaluateStyleMatch,
   extractCourseSemester,
   fileTypeBadge,
+  formatExtensionTierLabel,
   formatPinContext,
+  formatStyleFindingPreview,
   humanizeSourceTitle,
   isEligiblePrimary,
   itemCategory,
@@ -193,6 +197,22 @@ const els = {
   af3ThresholdSlider: $("af3-threshold-slider"),
   af3ThresholdValue: $("af3-threshold-value"),
   af3TrustReadout: $("af3-trust-readout"),
+  styleMatchBar: $("style-match-bar"),
+  styleScoreBadge: $("style-score-badge"),
+  styleMatchReadout: $("style-match-readout"),
+  styleFindingsDetails: $("style-findings-details"),
+  styleFindingsSummary: $("style-findings-summary"),
+  styleFindingsList: $("style-findings-list"),
+  copyStyleFixBtn: $("copy-style-fix-btn"),
+  extensionBridgeRow: $("extension-bridge-row"),
+  extensionBridgeStatus: $("extension-bridge-status"),
+  extensionBridgeHint: $("extension-bridge-hint"),
+  copyPairCodeBtn: $("copy-pair-code-btn"),
+  extensionsManager: $("extensions-manager"),
+  extensionsCount: $("extensions-count"),
+  extensionsList: $("extensions-list"),
+  extensionCardsWrap: $("extension-cards-wrap"),
+  extensionCardsGrid: $("extension-cards-grid"),
   driveSourcesPanel: $("drive-sources-panel"),
   sourceModeLocal: $("source-mode-local"),
   sourceModeDrive: $("source-mode-drive"),
@@ -228,6 +248,7 @@ let collapsedGroups = new Set();
 let activeViewer = { relPath: "", rawContent: "" };
 let activeView = "sources";
 let selectedSemester = "All";
+let lastStyleFixPrompt = "";
 let sourcesSubView = "library";
 let driveLibraryOpen = true;
 let sourceViewMode = "local";
@@ -1233,6 +1254,200 @@ function renderAf3TrustBar() {
   }
 }
 
+function renderStyleMatchBar(report = null) {
+  if (!els.styleMatchBar) return;
+  const data = report || currentState?.last_style_report || null;
+  if (!data || typeof data.style_score !== "number") {
+    lastStyleFixPrompt = "";
+    if (els.styleScoreBadge) {
+      els.styleScoreBadge.textContent = currentState?.voice_card?.active ? "Voice Card" : "Ready";
+      els.styleScoreBadge.className = "sync-tag ok";
+    }
+    if (els.styleMatchReadout) {
+      const vcNote = currentState?.voice_card?.active
+        ? `Active voice card (${currentState.voice_card.scope}). Drop a .md or .tex file to check style.`
+        : "Drop a .md or .tex file to run transparent style checks.";
+      els.styleMatchReadout.textContent = vcNote;
+    }
+    if (els.styleFindingsDetails) els.styleFindingsDetails.classList.add("hidden");
+    if (els.styleFindingsList) els.styleFindingsList.replaceChildren();
+    if (els.copyStyleFixBtn) els.copyStyleFixBtn.classList.add("hidden");
+    return;
+  }
+  const findingsCount = Number(data.style_findings_count ?? data.findings_count ?? (data.style_findings?.length || 0));
+  const res = evaluateStyleMatch(data.style_score, findingsCount);
+  if (els.styleScoreBadge) {
+    els.styleScoreBadge.textContent = `${res.score}%`;
+    els.styleScoreBadge.className = `sync-tag ${res.status}`;
+  }
+  if (els.styleMatchReadout) {
+    const scopeTag = data.voice_card_active ? `Voice Card (${data.voice_card_scope || "custom"})` : "Default Style";
+    els.styleMatchReadout.textContent = `${res.label} | ${scopeTag}`;
+  }
+  const previewItems = formatStyleFindingPreview(data.style_findings || data.findings || [], 6);
+  if (els.styleFindingsDetails && els.styleFindingsList) {
+    els.styleFindingsList.replaceChildren();
+    if (previewItems.length > 0) {
+      if (els.styleFindingsSummary) {
+        const suffix = findingsCount > previewItems.length ? ` (showing ${previewItems.length} of ${findingsCount})` : "";
+        els.styleFindingsSummary.textContent = `View flagged lines${suffix}`;
+      }
+      for (const item of previewItems) {
+        const li = document.createElement("li");
+        const head = document.createElement("span");
+        head.textContent = `[${item.loc}] ${item.rule}: ${item.suggestion}`;
+        li.appendChild(head);
+        if (item.quote) {
+          const q = document.createElement("span");
+          q.className = "style-finding-quote";
+          q.textContent = `"${item.quote}"`;
+          li.appendChild(q);
+        }
+        els.styleFindingsList.appendChild(li);
+      }
+      els.styleFindingsDetails.classList.remove("hidden");
+    } else {
+      els.styleFindingsDetails.classList.add("hidden");
+      els.styleFindingsDetails.removeAttribute("open");
+    }
+  }
+  lastStyleFixPrompt = String(data.style_fix_prompt || "").trim();
+  if (els.copyStyleFixBtn) {
+    els.copyStyleFixBtn.classList.toggle("hidden", !lastStyleFixPrompt);
+  }
+}
+
+function renderExtensionBridge(state) {
+  const bridge = state?.extension_bridge;
+  if (!els.extensionBridgeRow) return;
+  if (!bridge || typeof bridge !== "object") {
+    els.extensionBridgeRow.classList.add("hidden");
+    return;
+  }
+  els.extensionBridgeRow.classList.remove("hidden");
+  const port = Number(bridge.port) || 9495;
+  const hint = bridge.paired_token_hint ? ` (${bridge.paired_token_hint})` : "";
+  if (els.extensionBridgeStatus) {
+    els.extensionBridgeStatus.textContent = `Ready :${port}`;
+  }
+  if (els.extensionBridgeHint) {
+    els.extensionBridgeHint.textContent = `Token${hint} on 127.0.0.1:${port}`;
+  }
+}
+
+function renderExtensions(state) {
+  const extensions = Array.isArray(state?.extensions) ? state.extensions : [];
+  if (els.extensionsCount) {
+    const enabledCount = extensions.filter((e) => e && e.enabled).length;
+    els.extensionsCount.textContent = `${enabledCount} active`;
+  }
+  if (els.extensionsList) {
+    els.extensionsList.replaceChildren();
+    if (extensions.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "extension-row-desc";
+      empty.textContent = "No extensions discovered.";
+      els.extensionsList.appendChild(empty);
+    } else {
+      for (const ext of extensions) {
+        const row = document.createElement("div");
+        row.className = "extension-row";
+
+        const meta = document.createElement("div");
+        meta.className = "extension-row-meta";
+
+        const titleLine = document.createElement("div");
+        titleLine.className = "extension-row-title-line";
+        const nameEl = document.createElement("span");
+        nameEl.className = "extension-row-name";
+        nameEl.textContent = ext.name || ext.id;
+        const badge = document.createElement("span");
+        badge.className = `sync-tag ${ext.tier === "first_party" ? "ok" : ext.tier === "dev_optional" ? "warn" : ""}`.trim();
+        badge.textContent = formatExtensionTierLabel(ext.tier);
+        titleLine.append(nameEl, badge);
+
+        const desc = document.createElement("span");
+        desc.className = "extension-row-desc";
+        desc.textContent = ext.valid === false ? "Invalid extension.json manifest" : (ext.description || "");
+        meta.append(titleLine, desc);
+
+        const toggle = makeToggleSwitch(Boolean(ext.enabled), async (nextChecked) => {
+          const updated = await callAppTool("app_toggle_extension", {
+            ext_id: ext.id,
+            enabled: nextChecked,
+            course_dir: currentState?.course_dir || undefined,
+          });
+          if (updated) renderState(updated);
+        }, ext.valid === false, `Toggle ${ext.name || ext.id}`);
+
+        row.append(meta, toggle);
+        els.extensionsList.appendChild(row);
+      }
+    }
+  }
+
+  if (els.extensionCardsWrap && els.extensionCardsGrid) {
+    const cards = collectEnabledExtensionCards(extensions);
+    els.extensionCardsGrid.replaceChildren();
+    if (cards.length === 0) {
+      els.extensionCardsWrap.classList.add("hidden");
+      return;
+    }
+    for (const card of cards) {
+      const box = document.createElement("div");
+      box.className = "extension-card";
+
+      const head = document.createElement("div");
+      head.className = "extension-card-head";
+      const title = document.createElement("span");
+      title.className = "extension-card-title";
+      title.textContent = card.title;
+      const badge = document.createElement("span");
+      badge.className = `sync-tag ${card.tier === "first_party" ? "ok" : ""}`.trim();
+      badge.textContent = formatExtensionTierLabel(card.tier);
+      head.append(title, badge);
+      box.appendChild(head);
+
+      if (card.subtitle) {
+        const sub = document.createElement("p");
+        sub.className = "extension-card-sub";
+        sub.textContent = card.subtitle;
+        box.appendChild(sub);
+      }
+
+      const actions = Array.isArray(card.actions) ? card.actions : [];
+      if (actions.length > 0) {
+        const row = document.createElement("div");
+        row.className = "extension-card-actions";
+        for (const action of actions) {
+          if (!action || !action.label) continue;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-ghost btn-sm";
+          btn.textContent = action.label;
+          btn.addEventListener("click", async () => {
+            if (action.kind === "tool" && action.tool) {
+              const out = await callAppTool(action.tool, {
+                course_dir: currentState?.course_dir || undefined,
+              });
+              if (out) showNotice(`Ran ${action.label}.`);
+            } else if (action.kind === "prompt" && action.prompt) {
+              showLauncherActionPreview(card.title, action.prompt, `Ready: ${action.label}`);
+            } else if (action.kind === "command" && action.command) {
+              const cli = `python scripts/course_sync.py extensions run ${card.extension_id} ${action.command}`;
+              await copyTextWithNotice(cli, `Copied command: ${action.command}`, "Unable to copy command.");
+            }
+          });
+          row.appendChild(btn);
+        }
+        box.appendChild(row);
+      }
+      els.extensionCardsGrid.appendChild(box);
+    }
+    els.extensionCardsWrap.classList.remove("hidden");
+  }
+}
+
 function loadLocalAppearance() {
   try {
     const raw = localStorage.getItem("bss-appearance");
@@ -1491,6 +1706,8 @@ function renderState(state) {
   renderSources(state);
   renderStudioOutputs(state);
   renderWorkspaceModules(state);
+  renderExtensionBridge(state);
+  renderExtensions(state);
   updateStudioStatusAndCapacity(state);
   updateStudioPreview();
   scheduleDrivePollIfSyncing(state);
@@ -1887,10 +2104,19 @@ async function handleCompileFile(file) {
     if (result) {
       const score = result.af3_score ?? 100;
       const outPath = result.output_path || name;
-      if (els.compileDropStatus) {
-        els.compileDropStatus.textContent = `AF-3: ${score}% (${result.status || "verified"}) -> ${outPath}`;
+      if (currentState) {
+        currentState.last_af3_score = score;
+        if (typeof result.style_score === "number") {
+          currentState.last_style_report = result;
+        }
       }
-      showNotice(`Compiled ${name} (AF-3 score: ${score}%).`);
+      renderAf3TrustBar();
+      renderStyleMatchBar(result);
+      const stylePart = typeof result.style_score === "number" ? ` | Style: ${result.style_score}%` : "";
+      if (els.compileDropStatus) {
+        els.compileDropStatus.textContent = `AF-3: ${score}%${stylePart} (${result.status || "verified"}) -> ${outPath}`;
+      }
+      showNotice(`Compiled ${name} (AF-3: ${score}%${stylePart}).`);
     }
     return;
   }
@@ -2063,12 +2289,21 @@ if (els.copySummaryBtn) {
 if (els.copyNeonPacketBtn) {
   els.copyNeonPacketBtn.addEventListener("click", () => {
     if (!currentState?.config) return;
-    const packet = [
+    const lines = [
       formatPinContext(currentState),
       `Cheat Sheet Mode: ${els.studioCheatSheetMode?.value || "default"}`,
       `AF-3 Threshold: ${els.af3ThresholdSlider?.value || DEFAULT_AF3_THRESHOLD || 80}%`,
-    ].join("\n");
-    copyTextWithNotice(packet, "Copied Neon Context Packet.", "Unable to copy Neon Context Packet.");
+    ];
+    if (currentState.voice_card?.summary) {
+      lines.push(`Voice Card (${currentState.voice_card.scope || "default"}): ${currentState.voice_card.summary}`);
+    }
+    copyTextWithNotice(lines.join("\n"), "Copied Neon Context Packet.", "Unable to copy Neon Context Packet.");
+  });
+}
+if (els.copyStyleFixBtn) {
+  els.copyStyleFixBtn.addEventListener("click", () => {
+    if (!lastStyleFixPrompt) return;
+    copyTextWithNotice(lastStyleFixPrompt, "Copied Style-Fix prompt.", "Unable to copy Style-Fix prompt.");
   });
 }
 function showLauncherActionPreview(title, prompt, okNotice) {
@@ -2379,6 +2614,22 @@ els.copyInstructionsBtn.addEventListener("click", async () => {
     showNotice("Select all and copy from the box.");
   }
 });
+if (els.copyPairCodeBtn) {
+  els.copyPairCodeBtn.addEventListener("click", async () => {
+    try {
+      const res = await callAppTool("app_get_extension_pair_code", {});
+      const token = String(res?.token || "").trim();
+      if (!token) {
+        showNotice("Unable to retrieve extension pair code.");
+        return;
+      }
+      await navigator.clipboard.writeText(token);
+      showNotice("Copied Chrome Extension pair code.");
+    } catch {
+      showNotice("Unable to copy extension pair code.");
+    }
+  });
+}
 els.viewerCloseBtn.addEventListener("click", () => setActiveView("sources"));
 els.viewerCopyBtn.addEventListener("click", async () => {
   try {
@@ -2401,7 +2652,7 @@ els.customChatInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) sendCustomNotebookPrompt();
 });
 
-const app = new App({ name: "Notebook Hub", version: "0.2.0" }, {});
+const app = new App({ name: "Notebook Hub", version: "0.7.5" }, {});
 
 function initStandaloneTheme() {
   let saved = "";
@@ -2518,4 +2769,5 @@ async function init() {
 
 initPresetsAndModes();
 renderAf3TrustBar();
+renderStyleMatchBar();
 init();

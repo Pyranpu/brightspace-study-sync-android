@@ -30,7 +30,7 @@ def _should_skip(rel: Path) -> bool:
         return True
     if rel.parts[0] in SKIP_TOP_LEVEL:
         return True
-    if "__pycache__" in rel.parts or "node_modules" in rel.parts:
+    if "__pycache__" in rel.parts or "node_modules" in rel.parts or "tests" in rel.parts:
         return True
     if rel.suffix.lower() in SKIP_SUFFIXES:
         return True

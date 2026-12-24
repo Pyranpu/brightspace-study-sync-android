@@ -338,11 +338,17 @@ class PaperFetchTests(unittest.TestCase):
             self.assertTrue((root / "03-Discovery-Reports" / "unresolved_papers.md").is_file())
 
     def test_sci_source_chain_placeholders_and_fallback_order(self) -> None:
+        # Public defaults ship empty (no built-in shadow-library chain).
         self.assertEqual(paper_fetch.SCI_SOURCE_CHAIN, ())
 
         paper = {"title": "Test Paper", "doi": "10.1000/test.2026"}
         default_cands = paper_fetch.resolve_pdf_candidates(paper, offline=True)
         self.assertEqual(default_cands, [])
+
+        all_cands = paper_fetch.resolve_pdf_candidates(
+            paper, offline=True, include_placeholders=True
+        )
+        self.assertEqual(all_cands, [])
 
         # Custom non-placeholder chain activates automatically in order
         custom_chain = (

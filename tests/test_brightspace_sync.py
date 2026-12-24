@@ -1217,6 +1217,7 @@ sys.exit(2)
                     "package",
                     "--workspace",
                     str(course_dir),
+                    "--allow-outside-workspace",
                     "--comments",
                     "Tighten intro and add verification",
                     "--output-text",
@@ -1260,6 +1261,7 @@ sys.exit(2)
                     "record-response",
                     "--workspace",
                     str(course_dir),
+                    "--allow-outside-workspace",
                     "--entry-id",
                     pkg["entry_id"],
                     "--response-text",
@@ -1288,6 +1290,7 @@ sys.exit(2)
                     "package",
                     "--workspace",
                     str(course_dir),
+                    "--allow-outside-workspace",
                     "--comments",
                     "Start fresh topic",
                     "--mode",
@@ -1308,6 +1311,7 @@ sys.exit(2)
                         "package",
                         "--workspace",
                         str(plain_dir),
+                        "--allow-outside-workspace",
                         "--comments",
                         "Refine section 2",
                         "--claude-fallback",
@@ -1541,11 +1545,11 @@ sys.exit(2)
         self.assertIn("NO backticks and NO quotation marks", quick_pkg["packet"])
         self.assertIn("Context: Quick Refine (No Folder Context)", quick_pkg["packet"])
 
-        # Manifest versions and zero em dashes across Android v0.2.0 (Desktop v0.7.2 base) files
+        # Manifest versions and zero em dashes across Android v0.3.0 (Desktop v0.7.5 base) files
         for mf in ("plugin.json", ".claude-plugin/plugin.json"):
             data = json.loads((REPO_ROOT / mf).read_text(encoding="utf-8"))
-            self.assertEqual(data["version"], "0.2.0")
-            self.assertEqual(data["desktopBaseVersion"], "0.7.2")
+            self.assertEqual(data["version"], "0.3.0")
+            self.assertEqual(data["desktopBaseVersion"], "0.7.5")
         mkt = json.loads((REPO_ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
         self.assertEqual(mkt["name"], "brightspace-study-sync")
         self.assertNotIn("version", mkt["plugins"][0])

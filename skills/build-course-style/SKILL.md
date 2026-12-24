@@ -10,6 +10,8 @@ allowed_tools: Bash, Read, Write, Edit
 Use this skill before generating study materials whenever you want your outputs to match how you write and format coursework. Drop in a past lab report, assignment rubric, slide deck, or sample spreadsheet from `<course_dir>/sources/` (or any file you share), and this skill turns those habits into a reusable Style Card inside `<course_dir>/style-guides/` so future notes, slides, figures, Word docs, and Excel sheets stay consistent.
 
 > **Style-First Prerequisite:** Check for a custom Style Card (or run `/build-course-style` with a sample assignment or rubric) before generating new study sets, notes, slides, figures, reports, or spreadsheets. When no custom style files or course rubrics exist yet, apply [default-starter-style.md](references/default-starter-style.md), which covers prose, figures, spreadsheets, slides, typography, and flashcards using the 5-area Anti-AI Reference Pack.
+>
+> **Optional Personal Voice Card (`voice_card.md`):** For automatic Transparent Style Score checks in the Study Panel, students can keep a gitignored personal voice card at `.brightspace-sync/voice_card.md` (global) or `<course_dir>/style-guides/voice_card.md` (per-course override). Public defaults stay 100% school-neutral and personal rules never enter Git.
 
 ## Guardrails
 
@@ -33,6 +35,14 @@ Create `<course_dir>/style-guides/<style-id>.md` using [sample-report-style.md](
 - **Typography & Styles (`word/styles.xml`):** Exact font family, point sizes (`sz` in half-points), line spacing, alignment, indentation, and heading numbering hierarchy (`Heading1`, `Heading2`, `Caption`, `Table`, `References`).
 - **Table & Figure Conventions:** Border weights, header shading hex color, `<w:tblHeader/>`, `<w:cantSplit/>`, caption placement (`keepNext` on table captions), and figure numbering and axis/unit rules.
 - **Citation & Section Requirements:** Required sections (e.g., Executive Summary, Methodology, Contribution/Disclosure appendix), citation style (IEEE, APA 7th, ASCE, etc.), and rubric-specific constraints.
+
+### University Brand Compliance Checklist (Optional, School-Neutral)
+
+When a course, department, or institution supplies official brand guidelines, verify these four items inside the course Style Card (keep all school names and hex codes in the student's gitignored course folder, never in public defaults):
+- [ ] **Logo Clear Space:** Minimum margin around the institutional mark matches the guideline ratio (typically 1x cap-height or emblem width on all four sides) with zero stretching, recoloring, or overlap.
+- [ ] **Primary / Secondary Hex Tokens:** Exact brand hex codes are recorded as named tokens (primary accent, secondary neutral, dark ink, subtle tint) with no ad-hoc eye-dropped approximations.
+- [ ] **Typography Fallback Pair:** Official display/body fonts are paired with safe Office fallbacks (`Arial`, `Times New Roman`) so `.docx` and `.pptx` renders stay stable on machines without licensed fonts.
+- [ ] **WCAG Contrast (>= 4.5:1):** Body text, headings, slide callouts, and table headers meet a minimum `4.5:1` contrast ratio against their background in both digital and grayscale print output.
 
 ## Step 3: Optional Workflow Guide & Reference `.docx` Template
 

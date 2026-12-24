@@ -48,7 +48,7 @@ while [ "$#" -gt 0 ]; do
       ;;
     --ref)
       if [ "$#" -lt 2 ]; then
-        echo "Error: --ref requires a branch or tag name (e.g. v0.2.0)." >&2
+        echo "Error: --ref requires a branch or tag name (e.g. v0.3.0)." >&2
         exit 1
       fi
       REF="$2"
@@ -71,7 +71,7 @@ while [ "$#" -gt 0 ]; do
       shift
       ;;
     -h|--help)
-      echo "Usage: install.sh [--target antigravity|android|claude|both|standalone] [--ref main|v0.2.0] [--courses-root <path>] [--install-dir <path>] [--install-autostart] [--open]"
+      echo "Usage: install.sh [--target antigravity|android|claude|both|standalone] [--ref main|v0.3.0] [--courses-root <path>] [--install-dir <path>] [--install-autostart] [--open]"
       exit 0
       ;;
     *)
