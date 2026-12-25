@@ -15,7 +15,7 @@ Use this skill when the user invokes `/setup` or asks to verify, fix, or configu
 
 **Strict Agent-Only Guardrail:** Everything inside Step A, Step C branching logic, and tool call notes is strictly internal to the agent. NEVER print internal instructions, tool names, conditional hints, or parenthetical branching notes in your reply to the user. Run all checks silently first, then write a warm, clear, student-friendly response.
 
-**Line-1-Only & Honest Model-Escalation Guardrails:** Keep `/setup` lightweight (designed to run on lightweight/fast models). Detect the execution surface (Remote Control paired computer, Remote Agents cloud, or local Android/Termux) silently without asking survey questions, run Drive and NotebookLM pre-checks silently, and propose the default Drive study root cleanly. Keep any prompt/trigger handoff bare on Line 1 only. When a task needs heavy environment installation, full course bulk onboarding, or multi-stage research-paper setup, honestly recommend `/setupfull` or a higher-tier model rather than straining a lightweight session.
+**First-Line-Only & Honest Model-Escalation Guardrails:** Keep `/setup` lightweight (designed to run on lightweight/fast models). Detect the execution surface (Remote Control paired computer, Remote Agents cloud, or local Android/Termux) silently without asking survey questions, run Drive and NotebookLM pre-checks silently, and propose the default Drive study root cleanly. Tell students to paste any suggested slash command as the **first line of a new chat message** (never say "on Line 1"). When a task needs heavy environment installation, full course bulk onboarding, or multi-stage research-paper setup, honestly recommend `/setupfull` or a higher-tier model rather than straining a lightweight session.
 
 ## Step A: Mandatory Silent Checks (Before Printing Anything)
 
@@ -50,7 +50,11 @@ Present a warm, readable, minimal menu-first response built from the real Step A
 3. **Quota & Context Tip (2 short lines max, tailored to the detected runtime):**
    - **If Gemini on a Google plan is detected:** Local Python scripts sort courses with zero tokens while NotebookLM handles heavy course reading on its own quota; start a **new thread** or run `/compact` when context fills up.
    - **If Claude is detected:** Local Python scripts handle course sorting; `/gemini-refine` packages feedback locally for Gemini web, and starting a fresh chat or running `/compact` keeps sessions lean.
-4. **Short Footer Line:** End with one brief line letting the student know they can reply in plain English with their choice, ask *"Update Brightspace Study Sync to the latest version"* anytime, run `/setup` for a fast status check, or run `/setupfull` for full plugin, course, or research-paper onboarding.
+4. **Short Footer Line & Copy-Ready Next Commands:** End with one brief line letting the student know they can reply in plain English with their choice, ask *"Update Brightspace Study Sync to the latest version"* anytime, or paste any of these as the first line of a new chat message:
+   - `/features` for a quick tour of everything this plugin can do on mobile and desktop
+   - `/setupfull course` for full course setup, 2-way NotebookLM linking, and strictness rules
+   - `/setupfull plugins` for optional companion plugins and mobile integrations
+   - `/study-sets` for AnkiDroid MCQ decks, cheat sheets, or practice drills
 
 **Agent Rule for Flashcards & AnkiDroid (Never Print as a Rule):**
 - Route flashcards to **NotebookLM** (`/notebook-studio`) by default.
@@ -64,9 +68,9 @@ Only guide the user through what they picked or what still needs attention from 
 
 1. **If the user chooses to import a Brightspace course right away (First Win before OAuth):**
    - Do not block them on NotebookLM or Google Drive sign-ins. Ask for their downloaded Brightspace Table of Contents `.zip` path (or course code + title) and run local course initialization + ZIP extraction immediately (`python3 "<plugin>/scripts/course_sync.py" init` + `sync --toc-zip-handoff` + `report` + `instructions build --summary --copy`), then celebrate the organized folder and offer to connect NotebookLM or Google Drive next.
-2. **If connecting NotebookLM (optional cloud upgrade):**
-   - If the `notebooklm` MCP server is not installed/registered yet, offer to install `notebooklm-mcp-cli` (`pip install notebooklm-mcp-cli` or `uv tool install notebooklm-mcp-cli` on paired desktop) and add its server entry (`~/.gemini/antigravity/mcp_config.json`) once the user confirms.
-   - Once `notebooklm` MCP is reachable, offer to run sign-in (`auth_setup`, using Antigravity Mobile browser takeover if on phone) or upload primary `sources/` and `pages/` files directly in NotebookLM.
+2. **If connecting NotebookLM (optional cloud upgrade, 2 ways to create):**
+   - **Way A (Automatic via MCP):** If `notebooklm` MCP is not installed/registered yet, offer to install `notebooklm-mcp-cli` (`pip install notebooklm-mcp-cli` or `uv tool install notebooklm-mcp-cli` on a paired desktop) and add its server entry (`~/.gemini/antigravity/mcp_config.json`) once confirmed, then run `auth_setup` (using Antigravity Mobile browser takeover if on phone) and `notebook_create`.
+   - **Way B (Manual Browser URL):** Open `notebooklm.google.com`, tap **+ New notebook**, paste the notebook URL into **Study Panel -> Settings -> NotebookLM URL -> Save** (or save it in `course_config.json`), upload only primary files from `sources/` and `pages/`, and paste `notebooklm_custom_instructions.txt` into **Configure Chat > Custom**.
 3. **If connecting Google Drive (root study folder):**
    - If `gdrive` is not signed in yet, guide the student to open **Settings -> Manage plugins** in the official Google Antigravity Android app (under **Remote plugins** or **`<Computer> plugins`**) and enable **Google Drive**, then continue once connected.
    - If `gdrive` is signed in but no root study folder (`drive_folder_id`) is saved in their profile yet, propose creating a root **Google Drive** study folder (for example, `Brightspace Study Hub`). Once confirmed, create it with `gdrive mutate mkdir` and save it via `python3 "<plugin>/scripts/course_sync.py" profile-init --drive-enabled --drive-folder-id "<ID>" --drive-folder-name "<NAME>"` (and to any active `course_config.json`).

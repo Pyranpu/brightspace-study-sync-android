@@ -2,6 +2,23 @@
 
 `brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
 
+## [0.4.0] - 2026-12-24
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.0`.
+
+### Added
+- **`/features` Interactive Tour (`skills/features/SKILL.md`, `plugin.json`):** Ported the plain-English `/features` slash command with topic zoom-ins and updated `suggestedPrompts` to lead with `/features`.
+- **Study Panel Onboarding Help & 6-Step Tour (`ui/src/index.html`, `ui/src/panel.js`, `ui/src/helpers.js`, `ui/dist/panel.html`):** Ported the dismissible NotebookLM setup banner, collapsible **What is this Study Panel?** help, **Launch 6-Step Tour**, **Source Rules (Strictness Level)**, and **Copy Context Packet** labels.
+- **Dynamic `course_sync.py status` Next-Step Hints (`scripts/course_sync.py`):** Ported context-aware `status` hints, 2-level `<Folder>/<Course>` discovery, and `BRIGHTSPACE_COURSES_ROOT` resolution.
+
+### Changed
+- **Clarified Way 2 Limitations, Unofficial Community Alternative & `/migrate-agent-settings` (`README.md`, `docs/SETUP_GUIDE.md`, `extensions/android/ANDROID.md`):** Added a **Pick Your Mode** comparison table and explicit **Big Limitations of Way 2 (Cloud Remote Agents)** list (no Study Panel / local stdio MCP, no direct `/sdcard/Download` ZIP drop, no local NotebookLM OAuth / AnkiConnect / Zotero Desktop, requires `.agents/plugins/` in GitHub). Preserved the original `Yhoanes/antigravity-android` full on-device setup inside a collapsible **Unofficial Community Alternative** section with an explicit non-affiliation disclaimer, and added a note that `/migrate-agent-settings` only migrates local PC agent configs.
+- **All 13 Slash Commands Upgraded (`skills/*/SKILL.md`):** Ported plain-English **What to do next** menus, 2-way NotebookLM creation instructions, `"first line of a new chat message"` guidance, and replaced `"Neon Low"` with `"a fast, lightweight model"` while preserving Android mobile, AnkiDroid, and Zotero Web API specifics.
+
+### Fixed
+- **UI & Security Fixes (`ui/src/panel.js`, `ui/src/helpers.js`, `ui/src/panel.css`):** Ported the `renderExtensions` toggle wiring fix, `createElement` + `textContent` XSS fix for empty folder names, Tutorial Step 5 copy & Steps 4-6 view switching, sandboxed iframe `localStorage` dismiss + clipboard fallbacks, stale banner cleanup, 2-column `.view-nav`, and CSS token fixes.
+- **Core Python & Compiler Fixes (`scripts/course_sync.py`, `scripts/study_panel_mcp.py`, `extensions/study-compilers/scripts/compile_study_guide.py`):** Ported `sanitize_windows_segment` course-code consistency, isolated per-import ZIP extraction staging with checked `ingest` return codes, `compute_lock_status` migration & Drive-only quarantine/forbidden filtering + `.jpeg`, `/api/upload` ephemeral temp path persistence, and comma-bullet CSV / `anki_paper` DOCX export fixes.
+
 ## [0.3.0] - 2026-12-24
 
 **Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.7.5`.

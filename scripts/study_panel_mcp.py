@@ -45,6 +45,7 @@ from course_sync import (  # noqa: E402
     parse_gdrive_ls_output,
     probe_local_bridge,
     resolve_source_group,
+    sanitize_windows_segment,
     save_json_atomic,
     save_user_profile,
     set_strictness_level,
@@ -94,7 +95,7 @@ import ui_style  # noqa: E402
 APP_RESOURCE_URI = "ui://brightspace-study-sync/panel.html"
 PANEL_HTML_PATH = SCRIPTS_DIR.parent / "ui" / "dist" / "panel.html"
 VALID_LOCK_MODES = {"strict_notebooklm", "local_and_notebooklm", "local_only"}
-def _load_plugin_version(default: str = "0.3.0") -> str:
+def _load_plugin_version(default: str = "0.4.0") -> str:
     manifest_path = SCRIPTS_DIR.parent / "plugin.json"
     try:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -1567,7 +1568,7 @@ def _derive_course_code_from_zip(zip_path: Path, explicit_code: str = "") -> str
     raw = explicit_code.strip() if explicit_code.strip() else zip_path.stem
     raw = re.sub(r"(?i)(?:_?table[_ ]of[_ ]contents|_?toc|_?brightspace)$", "", raw).strip()
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", raw).strip("._-")
-    return (cleaned[:48] or "IMPORTED-COURSE").upper()
+    return sanitize_windows_segment((cleaned[:48] or "IMPORTED-COURSE").upper(), fallback="COURSE")
 
 
 def _tool_app_import_brightspace_zip(args: dict[str, Any]) -> dict[str, Any]:
@@ -1590,7 +1591,10 @@ def _tool_app_import_brightspace_zip(args: dict[str, Any]) -> dict[str, Any]:
     else:
         dest_root = courses_root
 
-    course_code = _derive_course_code_from_zip(zip_path, str(args.get("course_code") or ""))
+    course_code = sanitize_windows_segment(
+        _derive_course_code_from_zip(zip_path, str(args.get("course_code") or "")),
+        fallback="COURSE",
+    )
     course_dir = (dest_root / course_code).resolve()
     if not course_dir.is_relative_to(courses_root):
         raise ValueError("Invalid course_code path.")
@@ -1606,39 +1610,92 @@ def _tool_app_import_brightspace_zip(args: dict[str, Any]) -> dict[str, Any]:
         if init_proc.returncode != 0:
             raise RuntimeError(init_proc.stderr.strip() or init_proc.stdout.strip() or "course_sync init failed")
 
-    sync_proc = subprocess.run(
-        [sys.executable, str(course_sync_py), "sync", "--course-dir", str(course_dir), "--toc-zip-handoff", str(zip_path)],
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
-    if sync_proc.returncode != 0:
-        raise RuntimeError(sync_proc.stderr.strip() or sync_proc.stdout.strip() or "course_sync sync failed")
-
-    try:
-        sync_summary = json.loads(sync_proc.stdout)
-    except ValueError:
-        sync_summary = {"raw_output": sync_proc.stdout.strip()}
-
-    extract_dir = Path(sync_summary.get("extract_dir") or (course_dir / ".sync_staging" / "toc_unzipped"))
-    toc_candidates = [p for p in extract_dir.rglob("toc.json")] if extract_dir.is_dir() else []
-    if toc_candidates:
-        subprocess.run(
+    staging_root = course_dir / ".sync_staging"
+    staging_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="toc_unzipped_", dir=str(staging_root)) as tmp_extract:
+        sync_proc = subprocess.run(
             [
                 sys.executable,
                 str(course_sync_py),
-                "ingest",
+                "sync",
                 "--course-dir",
                 str(course_dir),
-                "--toc",
-                str(toc_candidates[0]),
-                "--downloads-dir",
-                str(extract_dir),
+                "--toc-zip-handoff",
+                str(zip_path),
+                "--extract-dir",
+                tmp_extract,
             ],
             capture_output=True,
             text=True,
             timeout=120,
         )
+        if sync_proc.returncode != 0:
+            err_msg = sync_proc.stderr.strip() or sync_proc.stdout.strip() or "course_sync sync failed"
+            if any(
+                marker in err_msg
+                for marker in (
+                    "BadZipFile",
+                    "File is not a zip file",
+                    "Unsafe zip",
+                    "escapes extract_dir",
+                    "not a valid zip",
+                    "Bad CRC",
+                )
+            ):
+                raise ValueError(f"Invalid or unsafe ZIP archive: {err_msg}")
+            raise RuntimeError(err_msg)
+
+        try:
+            sync_summary = json.loads(sync_proc.stdout)
+        except ValueError:
+            sync_summary = {"raw_output": sync_proc.stdout.strip()}
+
+        extract_dir = Path(sync_summary.get("extract_dir") or tmp_extract)
+        toc_candidates = [p for p in extract_dir.rglob("toc.json")] if extract_dir.is_dir() else []
+        if toc_candidates:
+            ingest_proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(course_sync_py),
+                    "ingest",
+                    "--course-dir",
+                    str(course_dir),
+                    "--toc",
+                    str(toc_candidates[0]),
+                    "--downloads-dir",
+                    str(extract_dir),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            if ingest_proc.returncode != 0:
+                raise RuntimeError(
+                    ingest_proc.stderr.strip()
+                    or ingest_proc.stdout.strip()
+                    or "course_sync ingest failed"
+                )
+        elif extract_dir.is_dir():
+            ingest_proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(course_sync_py),
+                    "ingest",
+                    "--course-dir",
+                    str(course_dir),
+                    "--from-dir",
+                    str(extract_dir),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            if ingest_proc.returncode != 0:
+                raise RuntimeError(
+                    ingest_proc.stderr.strip()
+                    or ingest_proc.stdout.strip()
+                    or "course_sync ingest failed"
+                )
 
     _persist_last_course_dir(course_dir)
     state = build_state(str(course_dir), str(courses_root))
@@ -1649,6 +1706,35 @@ def _tool_app_import_brightspace_zip(args: dict[str, Any]) -> dict[str, Any]:
         "oversized_files": sync_summary.get("oversized_files", []),
     }
     return _ok_result(state)
+
+
+def _lint_style_or_default(file_path: Path, course_dir: Path | None) -> dict[str, Any]:
+    if style_linter is not None:
+        return style_linter.lint_file(file_path, course_dir=course_dir)
+    return {
+        "style_score": 100,
+        "style_status": "ok",
+        "findings_count": 0,
+        "findings": [],
+        "voice_card_active": False,
+        "voice_card_scope": "default",
+        "style_fix_prompt": "",
+    }
+
+
+def _persist_uploaded_compile_file(
+    file_path: Path,
+    course_dir: Path | None,
+    output_name: str,
+) -> str | None:
+    if not (course_dir and course_dir.is_dir()):
+        return None
+    persist_dir = course_dir / "notes" / "study-sets"
+    persist_dir.mkdir(parents=True, exist_ok=True)
+    safe_out, _ = _sanitize_upload_filename(output_name or file_path.name, ALLOWED_COMPILE_EXTS)
+    persist_path = persist_dir / safe_out
+    shutil.copy2(str(file_path), str(persist_path))
+    return str(persist_path)
 
 
 def _tool_app_compile_verify(args: dict[str, Any]) -> dict[str, Any]:
@@ -1664,14 +1750,21 @@ def _tool_app_compile_verify(args: dict[str, Any]) -> dict[str, Any]:
 
     course_dir_raw = str(args.get("course_dir") or "").strip()
     course_dir = Path(course_dir_raw).expanduser().resolve() if course_dir_raw else None
+    ephemeral_upload = bool(args.get("ephemeral_upload", False))
+    output_name = str(args.get("output_name") or "").strip()
     threshold_raw = float(args.get("threshold") if args.get("threshold") is not None else 80)
     threshold_ratio = threshold_raw / 100.0 if threshold_raw > 1.0 else threshold_raw
     compile_script = SCRIPTS_DIR / "compile_study_guide.py"
 
     if ext == ".md":
-        out_dir = (course_dir / "notes" / "study-sets") if course_dir and course_dir.is_dir() else file_path.parent
+        if course_dir and course_dir.is_dir():
+            out_dir = course_dir / "notes" / "study-sets"
+        elif ephemeral_upload:
+            out_dir = _resolve_effective_courses_root(args.get("courses_root")) / "_compiled"
+        else:
+            out_dir = file_path.parent
         out_dir.mkdir(parents=True, exist_ok=True)
-        out_stem = _smart_compile_stem(file_path, str(args.get("output_name") or ""))
+        out_stem = _smart_compile_stem(file_path, output_name)
         out_docx = out_dir / f"{out_stem}.docx"
         comp_proc = subprocess.run(
             [sys.executable, str(compile_script), "compile", "--input", str(file_path), "--docx", str(out_docx)],
@@ -1712,11 +1805,7 @@ def _tool_app_compile_verify(args: dict[str, Any]) -> dict[str, Any]:
                 pass
         total_lines = max(1, skipped + flagged)
         af3_score = round(((total_lines - below) / total_lines) * 100) if flagged else 100
-        style_report = (
-            style_linter.lint_file(file_path, course_dir=course_dir)
-            if style_linter is not None
-            else {"style_score": 100, "style_status": "ok", "findings_count": 0, "findings": [], "voice_card_active": False, "voice_card_scope": "default", "style_fix_prompt": ""}
-        )
+        style_report = _lint_style_or_default(file_path, course_dir)
         return _ok_result({
             "ok": True,
             "file_type": "md",
@@ -1745,10 +1834,11 @@ def _tool_app_compile_verify(args: dict[str, Any]) -> dict[str, Any]:
         except ValueError:
             lint_data = {"compliant": lint_proc.returncode == 0, "violations": []}
         compliant = bool(lint_data.get("compliant", False))
-        style_report = (
-            style_linter.lint_file(file_path, course_dir=course_dir)
-            if style_linter is not None
-            else {"style_score": 100, "style_status": "ok", "findings_count": 0, "findings": [], "voice_card_active": False, "voice_card_scope": "default", "style_fix_prompt": ""}
+        style_report = _lint_style_or_default(file_path, course_dir)
+        output_path_val = (
+            _persist_uploaded_compile_file(file_path, course_dir, output_name)
+            if ephemeral_upload
+            else str(file_path)
         )
         return _ok_result({
             "ok": True,
@@ -1756,7 +1846,7 @@ def _tool_app_compile_verify(args: dict[str, Any]) -> dict[str, Any]:
             "af3_score": 100 if compliant else 70,
             "compliant": compliant,
             "violations": lint_data.get("violations", []),
-            "output_path": str(file_path),
+            "output_path": output_path_val,
             "status": "verified" if compliant else "review_needed",
             "style_score": style_report["style_score"],
             "style_status": style_report["style_status"],
@@ -1771,11 +1861,16 @@ def _tool_app_compile_verify(args: dict[str, Any]) -> dict[str, Any]:
     import zipfile
     if not zipfile.is_zipfile(file_path):
         raise ValueError("Invalid .xlsx workbook archive.")
+    output_path_val = (
+        _persist_uploaded_compile_file(file_path, course_dir, output_name)
+        if ephemeral_upload
+        else str(file_path)
+    )
     return _ok_result({
         "ok": True,
         "file_type": "xlsx",
         "af3_score": 100,
-        "output_path": str(file_path),
+        "output_path": output_path_val,
         "status": "verified",
     })
 
@@ -2408,6 +2503,7 @@ class StudyPanelHTTPHandler(BaseHTTPRequestHandler):
                     "output_name": safe_name,
                     "course_dir": (self.headers.get("X-BSS-Course-Dir") or "").strip(),
                     "threshold": float(self.headers.get("X-BSS-Threshold") or "80"),
+                    "ephemeral_upload": True,
                 })
             self._send_json(200, res)
         except (ValueError, FileNotFoundError, OSError, RuntimeError) as exc:

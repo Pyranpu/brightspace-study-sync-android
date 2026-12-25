@@ -122,8 +122,8 @@ class AndroidCompatTests(unittest.TestCase):
 
             catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
             self.assertEqual(catalog["platform"], "android-official")
-            self.assertEqual(catalog["version"], "0.3.0-android")
-            self.assertEqual(catalog["desktop_base_version"], "0.7.5")
+            self.assertEqual(catalog["version"], "0.4.0-android")
+            self.assertEqual(catalog["desktop_base_version"], "0.8.0")
             self.assertEqual(catalog["repository"], "https://github.com/Pyranpu/brightspace-study-sync-android")
             self.assertIn("com.google.android.apps.antigravity", catalog["official_app_url"])
             self.assertGreater(catalog["file_count"], 20)
@@ -169,8 +169,13 @@ class AndroidCompatTests(unittest.TestCase):
             text = (REPO_ROOT / rel).read_text(encoding="utf-8")
             self.assertNotIn("\u2014", text, f"Found em dash in {rel}")
             self.assertIn("Settings -> Manage plugins", text, f"Missing official Manage plugins flow in {rel}")
-            for banned in ("Yhoanes", "antigravity-android-plugins", "AGY Office Studio", "AGY Device Hub", "agy-box"):
-                self.assertNotIn(banned, text, f"Found unofficial reference {banned!r} in {rel}")
+            for banned in ("antigravity-android-plugins", "AGY Office Studio", "AGY Device Hub", "agy-box"):
+                self.assertNotIn(banned, text, f"Found legacy unofficial reference {banned!r} in {rel}")
+            if rel in ("skills/setup/SKILL.md", "skills/setupfull/SKILL.md"):
+                self.assertNotIn("Yhoanes", text, f"Unofficial community reference should stay out of {rel}")
+            else:
+                self.assertIn("Unofficial Community Alternative", text, f"Missing unofficial disclaimer section in {rel}")
+                self.assertIn("not affiliated with Google", text, f"Missing non-affiliation disclaimer in {rel}")
         setupfull_text = (REPO_ROOT / "skills/setupfull/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("AnkiDroid", setupfull_text)
         self.assertIn("ZOTERO_LOCAL", setupfull_text)

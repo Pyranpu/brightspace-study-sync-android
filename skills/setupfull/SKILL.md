@@ -18,7 +18,7 @@ Use this skill when the user invokes `/setupfull` with `plugins`, `course`, or `
 
 **Strict Agent-Only Guardrail:** Run pre-checks silently before replying. Never print internal branching notes, raw tool names, or parenthetical agent instructions in user-facing output.
 
-**Line-1-Only & Honest Model-Escalation Guardrails:** Keep any bare prompt/trigger handoffs on Line 1 only. `/setupfull` orchestrates multi-step installs and workspace scaffolding; if a sub-step needs a heavier reasoning model, tell the user honestly, and once heavy onboarding finishes, remind them to step back down to a lightweight model (such as Neon Low) for routine `/setup` checks and daily chat.
+**First-Line-Only & Honest Model-Escalation Guardrails:** Tell students to paste any suggested slash command as the **first line of a new chat message** (never say "on Line 1"). `/setupfull` orchestrates multi-step installs and workspace scaffolding; if a sub-step needs a heavier reasoning model, tell the user honestly, and once heavy onboarding finishes, remind them to step back down to a fast, lightweight model for routine `/setup` checks and daily chat.
 
 **Canonical Naming:** Always use **Cheat Sheet** when referring to condensed module reference sheets.
 
@@ -104,7 +104,7 @@ Use this skill when the user invokes `/setupfull` with `plugins`, `course`, or `
 6. **Final Summary, Display Style Choice & Quota Step-Down Reminder:**
    - Run `python3 "<plugin>/scripts/course_sync.py" setup-check --workspace-dir "<active_workspace>"` and paste its stdout directly as live Markdown in your chat response (NEVER wrap the entire CLI output in an outer code block), then add any `Installed` / `Updated` / `Repaired` / `Skipped` notes.
    - Offer a quick display style choice saved outside Git: **Default** (cat banner + colored status dots), **Compact** (no mascot, tighter output), or **Plain Mode** (ASCII-only `[OK]`/`[!]` markers, no mascot or emoji). Persist any choice silently via `python3 "<plugin>/scripts/course_sync.py" style preset <cat_compact|minimal|plain> --global` without printing raw CLI commands unless asked.
-   - End with a clear **quota step-down reminder**: now that full environment onboarding is complete, switch back to a lightweight model (such as Neon Low) for routine `/setup` checks and everyday study Q&A.
+   - End with a clear **quota step-down reminder**: now that full environment onboarding is complete, switch back to a fast, lightweight model for routine `/setup` checks and everyday study Q&A.
 
 ---
 
@@ -134,6 +134,7 @@ Use this skill when the user invokes `/setupfull` with `plugins`, `course`, or `
      `python3 "<plugin>/scripts/course_sync.py" instructions --course-dir "<COURSE_DIR>" build --summary --copy`
 
 4. **NotebookLM Sync, Configure Chat & Custom Notebook Summary (Skip for Local Only):**
+   - **2 ways to create/link a notebook:** (a) Create and link automatically via `notebooklm` MCP (`notebook_create`), OR (b) open `notebooklm.google.com`, tap **+ New notebook**, and paste the URL into **Study Panel -> Settings -> NotebookLM URL -> Save**.
    - Upload only primary course files (`sources/` and `pages/`, excluding `sources/03-Discovery-Reports/` and internal config files) to NotebookLM Sources.
    - Apply course rules in **Configure Chat > Custom** (`<= 9,500` chars), clear stale chat history if sources changed, and then update the **Custom Notebook Summary** via the **Customize** modal **after Configure Chat** is saved.
 
@@ -160,3 +161,13 @@ Use this skill when the user invokes `/setupfull` with `plugins`, `course`, or `
 5. **Stage 4: Google Drive & NotebookLM Upload:**
    - Upload verified primary full-text PDFs from `sources/` to **Google Drive** and **NotebookLM** Sources.
    - Keep `sources/03-Discovery-Reports/` and `.sync_staging/` strictly quarantined out of NotebookLM Sources so citation chips stay clean and academic.
+
+---
+
+## What to do next
+
+Tell the student to paste the command they want as the first line of a new chat message:
+- **After `/setupfull plugins`:** Paste `/setupfull course` to link your first course (or `/features` to see what each add-on gives you).
+- **After `/setupfull course`:** Paste `/course-cloud-sync` to upload new files, or `/notebook-studio flashcards` to generate flashcards on NotebookLM's separate quota.
+- **Need to keep studying while AGY usage resets?** Paste `/gemini-refine` to hand off to Gemini Web (with FxckMcp reading/editing your paired PC's study files) and pull changes back later.
+- **After `/setupfull paper`:** Open your Study Panel (`"Open the Study Sources panel"` on Remote Control or `http://127.0.0.1:9495` in Termux standalone) to verify your primary PDFs are locked, or run `/course-cloud-sync` to upload them to NotebookLM.

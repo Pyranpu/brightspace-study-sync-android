@@ -1,8 +1,8 @@
 {
   "name": "brightspace-study-sync",
   "displayName": "Brightspace Study Sync (Android)",
-  "version": "0.3.0",
-  "desktopBaseVersion": "0.7.5",
+  "version": "0.4.0",
+  "desktopBaseVersion": "0.8.0",
   "description": "Sync Brightspace courses and Google Drive folders into clean study workspaces using the official Google Antigravity Mobile app (Remote Control & Remote Agents), NotebookLM source locking, and AnkiDroid exports.",
   "author": {
     "name": "Pyranpu",
@@ -11,6 +11,7 @@
   "repository": "https://github.com/Pyranpu/brightspace-study-sync-android",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
+    "Run /features for a quick tour of everything this plugin can do",
     "Run /setup to check my Antigravity Mobile connections and get started",
     "Sync my Brightspace course and update my Master Notion Semester Hub",
     "Open the Study Sources panel to manage my NotebookLM source lock"
