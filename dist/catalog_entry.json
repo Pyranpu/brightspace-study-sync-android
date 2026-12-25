@@ -1,0 +1,14 @@
+{
+  "id": "antigravity-plugins-official/plugin/brightspace-study-sync",
+  "name": "Brightspace Study Sync (Android)",
+  "version": "0.3.0-android",
+  "desktop_base_version": "0.7.5",
+  "platform": "android-official",
+  "runtime": "python3-stdlib",
+  "description": "Sync Brightspace courses and Google Drive folders into clean study workspaces using the official Google Antigravity Mobile app (Remote Control & Remote Agents), NotebookLM source locking, and AnkiDroid exports.",
+  "repository": "https://github.com/Pyranpu/brightspace-study-sync-android",
+  "archive": "brightspace-study-sync-android.tar.gz",
+  "sha256": "b392bafe1cd08f496c709ea25cf6a221f5e1b4aa94c56381e5f64a6a53fc202c",
+  "file_count": 166,
+  "official_app_url": "https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity"
+}
