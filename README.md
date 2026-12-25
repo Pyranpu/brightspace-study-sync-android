@@ -69,6 +69,8 @@ Want to kick off lightweight study tasks in Google's cloud when your computer is
 
 ## See It Running on Android
 
+> **Screenshot Note:** The mobile screenshots below were captured on an earlier release (Desktop `v0.7.5` parity). For updated `v0.8.0` Study Panel screenshots (including the NotebookLM setup banner, collapsible help, and 6-step tour), see the **[Desktop Edition Dashboard Gallery](https://github.com/Pyranpu/brightspace-study-sync#dashboard-gallery)**.
+
 ### 1. Mobile `/setup` & Study Sources Panel
 
 <table>
