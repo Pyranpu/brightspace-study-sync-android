@@ -39,6 +39,26 @@ jobs:
       - name: Run Python unittest suite
         run: python -m unittest discover -s tests -v
 
+      - name: Verify Android plugin bundle and LF line endings (BSSA-010)
+        run: |
+          python scripts/package_android_plugin.py
+          python - <<'PY'
+          import hashlib, json, pathlib, tarfile
+          dist = pathlib.Path("dist")
+          cat = json.loads((dist / "catalog_entry.json").read_text(encoding="utf-8"))
+          archive = dist / cat["archive"]
+          assert archive.is_file(), f"Missing archive: {archive}"
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          assert digest == cat["sha256"], f"SHA mismatch: {digest} != {cat['sha256']}"
+          lf_exts = {".py", ".sh", ".json", ".md"}
+          with tarfile.open(archive, "r:gz") as tf:
+              for member in tf.getmembers():
+                  if member.isfile() and pathlib.Path(member.name).suffix.lower() in lf_exts:
+                      data = tf.extractfile(member).read()
+                      assert b"\r\n" not in data, f"CRLF found in {member.name}"
+          print(f"Verified {archive.name} ({cat['file_count']} files, LF clean, sha256 ok)")
+          PY
+
       - name: Check shell scripts syntax (POSIX)
         if: runner.os != 'Windows'
         run: |

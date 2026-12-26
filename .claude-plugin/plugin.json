@@ -1,7 +1,7 @@
 {
   "name": "brightspace-study-sync",
-  "version": "0.4.0",
-  "desktopBaseVersion": "0.8.0",
+  "version": "0.4.1",
+  "desktopBaseVersion": "0.8.1",
   "description": "Turn any Brightspace course workspace into a clean, source-locked study workspace with 3-gate screening, 3-level strictness, Google Drive upload, selective Deep Research, hooks, and .docx diff checks.",
   "author": {
     "name": "Pyranpu",

@@ -122,8 +122,8 @@ class AndroidCompatTests(unittest.TestCase):
 
             catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
             self.assertEqual(catalog["platform"], "android-official")
-            self.assertEqual(catalog["version"], "0.4.0-android")
-            self.assertEqual(catalog["desktop_base_version"], "0.8.0")
+            self.assertEqual(catalog["version"], "0.4.1-android")
+            self.assertEqual(catalog["desktop_base_version"], "0.8.1")
             self.assertEqual(catalog["repository"], "https://github.com/Pyranpu/brightspace-study-sync-android")
             self.assertIn("com.google.android.apps.antigravity", catalog["official_app_url"])
             self.assertGreater(catalog["file_count"], 20)

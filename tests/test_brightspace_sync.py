@@ -1396,7 +1396,11 @@ sys.exit(2)
         # Non-course workspace Claude Code fallback (--claude-fallback)
         plain_dir = self.tmp / "plain_repo"
         plain_dir.mkdir(parents=True, exist_ok=True)
-        with mock.patch.object(gemini_refine, "try_copy_to_clipboard", return_value=True):
+        delegate = getattr(gemini_refine, "_MODULE", gemini_refine)
+        with (
+            mock.patch.object(gemini_refine, "try_copy_to_clipboard", return_value=True),
+            mock.patch.object(delegate, "try_copy_to_clipboard", return_value=True),
+        ):
             with contextlib.redirect_stdout(io.StringIO()) as fb_buf:
                 rc_fb = gemini_refine.main(
                     [
@@ -1640,7 +1644,7 @@ sys.exit(2)
         # Manifest versions and zero em dashes across v0.7.3 files
         for mf in ("plugin.json", ".claude-plugin/plugin.json"):
             data = json.loads((REPO_ROOT / mf).read_text(encoding="utf-8"))
-            self.assertEqual(data["version"], "0.4.0")
+            self.assertEqual(data["version"], "0.4.1")
         mkt = json.loads((REPO_ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
         self.assertEqual(mkt["name"], "brightspace-study-sync")
         self.assertNotIn("version", mkt["plugins"][0])

@@ -2,6 +2,17 @@
 
 `brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
 
+## [0.4.1] - 2026-12-25
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.1`.
+
+### Added
+- **Bundle & LF CI Verification (`BSSA-010`, `.github/workflows/ci.yml`):** Added automated verification of `scripts/package_android_plugin.py`, `dist/catalog_entry.json` SHA-256 matching, and LF-only line endings inside the generated tarball.
+- **Daily Git Update Check Helper (`BSSA-012`, `scripts/update_check.py`, `tests/test_update_check.py`):** Added a pure-stdlib daily update check caching `last_checked_utc` and `latest_tag` locally with a 3-second network timeout and silent offline fallback.
+
+### Changed
+- **Desktop `v0.8.1` Study Panel & Onboarding Parity (`ui/`, `skills/setup/SKILL.md`):** Ported Studio Outputs `Reveal in Folder` button, safe Markdown pipe-table rendering (`.md-table`), and zero-folder `/setup` guidance while keeping Android storage paths (`/sdcard/Documents/Brightspace-Courses`) and `python3` compatibility intact.
+
 ## [0.4.0] - 2026-12-24
 
 **Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.0`.
