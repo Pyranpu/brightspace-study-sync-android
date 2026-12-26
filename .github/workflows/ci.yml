@@ -40,6 +40,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Verify Android plugin bundle and LF line endings (BSSA-010)
+        shell: bash
         run: |
           python scripts/package_android_plugin.py
           python - <<'PY'
