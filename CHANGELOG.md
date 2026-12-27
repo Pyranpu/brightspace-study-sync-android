@@ -2,6 +2,19 @@
 
 `brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
 
+## [0.4.3] - 2026-12-27
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.2`.
+
+### Added
+- **Mobile Browser-to-Drive Tampermonkey Bridge (`BSS-058`, `extensions/android/bss-drive-sync.user.js`, `extensions/android/google_apps_script_bridge.gs`):** Added a self-hosted Tampermonkey userscript for Microsoft Edge Stable and Firefox for Android plus a companion Google Apps Script Web App template. Includes a compact Shadow DOM floating sync pill (`document.createElement`/`textContent`, zero `innerHTML`), collapsible Settings drawer backed by `GM_setValue`, Brightspace API + DOM extraction using logged-in session cookies, strict assessment/LTI exclusions, raw video bookmarking, 20 MB per-file caps with skip warnings, `PropertiesService` token auth (`BSS_BRIDGE_TOKEN`), `LockService` write safety, and SHA-256 deduplication into `Brightspace/<Course_Folder>/mobile_sync_snapshot.json`.
+- **5-Minute Setup Guide (`extensions/android/MOBILE_DRIVE_BRIDGE.md`):** Documented Tampermonkey setup on Edge Stable and Firefox for Android, Apps Script deployment with `BSS_BRIDGE_TOKEN`, custom campus domain `User Matches`, pairing, and honest limits.
+- **Bridge Unit Test Suite (`tests/test_mobile_drive_bridge.py`):** Added pure-stdlib `unittest` checks covering userscript headers, assessment/LTI guards, Apps Script token checks, zero hardcoded secrets, zero em/en dashes, `ANDROID.md` cleanup, and LF-only tarball packaging.
+
+### Changed
+- **Refreshed `extensions/android/ANDROID.md` & `README.md`:** Updated `ANDROID.md` to `Release: v0.4.3 | Ported from Desktop: v0.8.2`, removed stale `dev-pipeline`, `notion-hub`, `research`, `style-linter`, `Style Match`, and `Zotero Citations` mentions, and added the Mobile Browser-to-Drive Sync row linking `MOBILE_DRIVE_BRIDGE.md`.
+- **Version Alignment & `.gs` LF Normalization (`scripts/package_android_plugin.py`, manifests, tests):** Added `.gs` to `LF_SUFFIXES` so Apps Script templates stay LF-only in release archives, bumped plugin manifests and version-pin tests to `0.4.3`, and rebuilt `dist/brightspace-study-sync-android.tar.gz` and `dist/catalog_entry.json` (`0.4.3-android`).
+
 ## [0.4.2] - 2026-12-27
 
 **Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.2`.

@@ -1,6 +1,6 @@
 # Brightspace Study Sync for Google Antigravity Mobile (Android)
 
-`Release: v0.4.1` | `Ported from Desktop: v0.8.1`
+`Release: v0.4.3` | `Ported from Desktop: v0.8.2`
 
 Run **Brightspace Study Sync** on Android using the official **[Google Antigravity](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** mobile app (Android 14+, Remote Control + Remote Agents), or offline via pure-Python standalone mode.
 
@@ -14,9 +14,9 @@ Run **Brightspace Study Sync** on Android using the official **[Google Antigravi
 | **Brightspace ZIP Sorting & Quiz Stripping** | Supported | Works via Remote Control, Remote Agents, or local Python 3.10+ stdlib (`course_sync.py`) |
 | **NotebookLM Instructions & Lock Levels** | Supported | Full 3-level strictness lock and Studio prompt generation |
 | **AnkiDroid Flashcards (`.tsv` / `.csv`)** | Supported | Exports UTF-8 `.tsv`/`.csv` with verified MCQ `Front` (A-D) and `Back` (bold answer + citation) for **AnkiDroid -> Import** |
-| **Zotero Citations** | Supported | Uses **Zotero Web API** or offline CSL-JSON alongside the Zotero Android app (desktop local connector `127.0.0.1:23119` stays desktop-only) |
+| **Mobile Browser-to-Drive Sync (Tampermonkey + Apps Script)** | Supported | Syncs active Brightspace course metadata, announcements, deadlines, and downloadable files (<= 20 MB) directly from Edge Stable or Firefox for Android into `Brightspace/<Course_Folder>/` in Google Drive via self-hosted Apps Script ([`MOBILE_DRIVE_BRIDGE.md`](MOBILE_DRIVE_BRIDGE.md)) |
 | **Offline Standalone Browser Mode (Termux)** | Optional | Pure Python 3.10+ stdlib runs `127.0.0.1:9495` locally on-device with `termux-open` / `termux-clipboard-set` helpers |
-| **Modular Extensions & Style Match** | Supported | Bundles mobile-safe extensions (`anki`, `claude-code`, `dev-pipeline`, `notion-hub`, `research`, `study-compilers`, `style-linter`, `_template`) plus transparent Style Match linting. Desktop-only `chrome-brightspace-bridge` is excluded. |
+| **Modular Extensions** | Supported | Bundles the ultra-lean coursework extensions (`android`, `anki`, `claude-code`, `study-compilers`, `_template`). Desktop-only `chrome-brightspace-bridge` is excluded. |
 
 ## Quick Setup (Official Google Antigravity App)
 

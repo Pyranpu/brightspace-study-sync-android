@@ -1,7 +1,7 @@
 {
   "name": "brightspace-study-sync",
   "displayName": "Brightspace Study Sync (Android)",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "desktopBaseVersion": "0.8.2",
   "description": "Sync Brightspace courses and Google Drive folders into clean study workspaces using the official Google Antigravity Mobile app (Remote Control & Remote Agents), NotebookLM source locking, and AnkiDroid exports.",
   "author": {

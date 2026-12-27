@@ -22,7 +22,7 @@ SKIP_TOP_LEVEL = {
 }
 SKIP_SUFFIXES = {".pyc", ".pyo"}
 EXEC_SUFFIXES = {".sh"}
-LF_SUFFIXES = {".py", ".sh", ".json", ".md", ".txt", ".css", ".js", ".html", ".svg", ".yml", ".yaml"}
+LF_SUFFIXES = {".py", ".sh", ".json", ".md", ".txt", ".css", ".js", ".gs", ".html", ".svg", ".yml", ".yaml"}
 
 
 def _should_skip(rel: Path) -> bool:
