@@ -33,7 +33,7 @@ Run all local Python scripts, Brightspace ZIP sorting, and the interactive `127.
    ```bash
    agy plugin install https://github.com/Pyranpu/brightspace-study-sync-android
    ```
-   *(Or run `install.ps1` on Windows PowerShell / `install.sh` on macOS & Linux, which places the plugin in `~/.gemini/config/plugins/brightspace-study-sync`. If desktop `brightspace-study-sync` `v0.8.0` is already installed on your PC, you can use it directly over Remote Control without overwriting it.)*
+   *(Or run `install.ps1` on Windows PowerShell / `install.sh` on macOS & Linux, which places the plugin in `~/.gemini/config/plugins/brightspace-study-sync`. If desktop `brightspace-study-sync` `v0.8.2` is already installed on your PC, you can use it directly over Remote Control without overwriting it.)*
 2. Open **Google Antigravity** on your Android phone and scan the QR code from your desktop app to pair over encrypted Remote Control.
 3. On your phone, open **Settings -> Manage plugins -> `<Your Computer> plugins`** and enable **Brightspace Study Sync**.
 
@@ -46,9 +46,9 @@ Run lightweight tasks in Google-managed cloud environments when your laptop is c
 3. Place this plugin inside `.agents/plugins/brightspace-study-sync/` in your connected GitHub study repository.
 
 **Big Limitations of Option B (Cloud Remote Agents):**
-- **No Study Sources Panel or local stdio MCP servers:** **Remote plugins** only hosts official cloud/OAuth Marketplace plugins (Google Workspace, GitHub, Notion), not local stdio MCP servers like `study_panel`. Use slash commands (`/features`, `/setup`, `/brightspace-sync`, `/study-sets`) directly in chat.
+- **No Study Sources Panel or local stdio MCP servers:** **Remote plugins** only hosts official cloud/OAuth Marketplace plugins (Google Workspace, GitHub), not local stdio MCP servers like `study_panel`. Use slash commands (`/features`, `/setup`, `/brightspace-sync`, `/study-sets`) directly in chat.
 - **No direct phone-Downloads ZIP drop:** Cloud Remote Agents cannot read `/sdcard/Download` on your phone; upload Brightspace `.zip` archives via GitHub or Google Drive first.
-- **No local desktop bridges or browser OAuth takeover:** Local NotebookLM browser OAuth (`auth_setup`), Desktop AnkiConnect (`127.0.0.1:8765`), and local Zotero Desktop (`127.0.0.1:23119`) are unavailable in cloud-only mode.
+- **No local desktop bridges or browser OAuth takeover:** Local NotebookLM browser OAuth (`auth_setup`) and Desktop AnkiConnect (`127.0.0.1:8765`) are unavailable in cloud-only mode.
 - **Requires a GitHub repo layout:** Custom skills and scripts must live inside `.agents/plugins/brightspace-study-sync/` in a connected GitHub repo.
 
 > **Note on `/migrate-agent-settings`:** That built-in command only imports configs from Claude Code, Codex, Cursor, or Gemini CLI on a local PC; it does not transfer plugins from your computer to your phone.
@@ -99,7 +99,7 @@ Open a new thread in the official **Google Antigravity** mobile composer (target
 2. Tell `/setup` what you downloaded and approve the run with one tap.
 3. Brightspace Study Sync unzips it, skips graded quizzes and external homework links, sorts lecture PDFs and HTML pages cleanly into `sources/` and `pages/`, and builds `COURSE_INDEX.md` and `notebooklm_custom_instructions.txt`.
 
-*(For a quick tour of everything this plugin can do, paste `/features` as the first line of a new chat message. For full companion plugin, multi-course, or research-paper onboarding, paste `/setupfull`.)*
+*(For a quick tour of everything this plugin can do, paste `/features` as the first line of a new chat message. For full companion plugin or multi-course onboarding, paste `/setupfull`.)*
 
 ---
 
@@ -114,4 +114,4 @@ Open a new thread in the official **Google Antigravity** mobile composer (target
 
 ## Next Steps
 
-Ready to go deeper? Check the **[Master User Guide](USER_GUIDE.md)** for all 9 shipped modules, the Google Drive "Ask Gemini" Cheat-Learn active practice loop, and Academic Integrity strictness levels.
+Ready to go deeper? Check the **[Master User Guide](USER_GUIDE.md)** for all 6 core coursework modules, the Google Drive "Ask Gemini" Cheat-Learn active practice loop, and Academic Integrity strictness levels.

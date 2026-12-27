@@ -2,6 +2,20 @@
 
 `brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
 
+## [0.4.2] - 2026-12-27
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.2`.
+
+### Changed
+- **Ultra-Lean Coursework Core Split & Tarball Weight Reduction (`BSS-056`):** Ported the Desktop `v0.8.2` ultra-lean coursework core (`android`, `anki`, `claude-code`, `study-compilers`, plus `_template`; 8 core skills; 14 core scripts plus `package_android_plugin.py` and `update_check.py`). Reduced the release archive from `168 files` (`3,648,435 B`) down to `121 files` (`~3.54 MB`; exact byte size and SHA-256 recorded in `dist/catalog_entry.json`). Relocated `default-starter-style.md` to `templates/default-starter-style.md`, stripped non-course hooks from the Study Panel (`ui/dist/panel.html`), aligned `extensions/claude-code/CLAUDE.md` and skills (`BSS-055`), and added `tests/test_slash_commands.py` (`BSS-042`).
+- **Long-Form Documentation & README Refresh (`BSS-057`):** Updated `README.md`, `docs/USER_GUIDE.md`, `docs/SETUP_GUIDE.md`, `docs/EXTENSIONS.md`, `docs/MANIFEST_SCHEMA.md`, and `CHANGELOG.md` to `v0.4.2` (`v0.8.2` parity), and rebuilt `dist/brightspace-study-sync-android.tar.gz` and `dist/catalog_entry.json`.
+
+### Removed
+- **Non-Coursework Extensions, Skills & Subcommands (`BSS-056`):** Removed `extensions/dev-pipeline/`, `extensions/notion-hub/`, `extensions/research/`, and `extensions/style-linter/`; removed personal `agents/everyday-voice/`; removed non-coursework skills, scripts, and `templates/global_sync_public/`; and deleted `course_sync.py` subcommands `notion-plan`, `retrieve-plan`, and `deep-research`.
+
+### Migration Note
+- Legacy `notion_page_id` and `notion_synced_sha256` keys in existing `manifest.json` files stay safe and untouched by `course_sync.py`. Research-paper pipelines, Notion Hub sync, style linting, and dev-pipeline workflows have moved out of Brightspace Study Sync into separate standalone tooling.
+
 ## [0.4.1] - 2026-12-25
 
 **Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.1`.
