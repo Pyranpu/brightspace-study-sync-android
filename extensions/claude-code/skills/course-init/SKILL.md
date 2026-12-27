@@ -13,7 +13,7 @@ Scaffold a dedicated per-course workspace using the zero-dependency Python 3 CLI
 ```bash
 python "${CLAUDE_PLUGIN_ROOT}/scripts/course_sync.py" init \
   --course "$ARGUMENTS" \
-  --root "${BRIGHTSPACE_COURSES_ROOT:-$HOME/Documents/Brightspace-Courses}"
+  --root "${BRIGHTSPACE_COURSES_ROOT:-$HOME/Downloads}"
 ```
 
 Next steps for the user:

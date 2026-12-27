@@ -18,7 +18,6 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import course_sync  # noqa: E402
-import gemini_refine  # noqa: E402
 import package_android_plugin  # noqa: E402
 import study_panel_mcp  # noqa: E402
 
@@ -107,13 +106,6 @@ class AndroidCompatTests(unittest.TestCase):
             self.assertTrue(course_sync._copy_clipboard_best_effort("hello android"))
             self.assertEqual(run_mock.call_args[0][0], ["/bin/termux-clipboard-set"])
 
-        with (
-            mock.patch.object(gemini_refine.sys, "platform", "linux"),
-            mock.patch.object(gemini_refine.subprocess, "run", return_value=fake_proc) as run_mock,
-        ):
-            self.assertTrue(gemini_refine.try_copy_to_clipboard("hello android"))
-            self.assertEqual(run_mock.call_args[0][0], ["termux-clipboard-set"])
-
     def test_android_bundle_packager_normalizes_python3_and_lf(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             archive_path, catalog_path = package_android_plugin.build_android_bundle(REPO_ROOT, Path(tmp))
@@ -122,8 +114,8 @@ class AndroidCompatTests(unittest.TestCase):
 
             catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
             self.assertEqual(catalog["platform"], "android-official")
-            self.assertEqual(catalog["version"], "0.4.1-android")
-            self.assertEqual(catalog["desktop_base_version"], "0.8.1")
+            self.assertEqual(catalog["version"], "0.4.2-android")
+            self.assertEqual(catalog["desktop_base_version"], "0.8.2")
             self.assertEqual(catalog["repository"], "https://github.com/Pyranpu/brightspace-study-sync-android")
             self.assertIn("com.google.android.apps.antigravity", catalog["official_app_url"])
             self.assertGreater(catalog["file_count"], 20)
@@ -178,7 +170,6 @@ class AndroidCompatTests(unittest.TestCase):
                 self.assertIn("not affiliated with Google", text, f"Missing non-affiliation disclaimer in {rel}")
         setupfull_text = (REPO_ROOT / "skills/setupfull/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("AnkiDroid", setupfull_text)
-        self.assertIn("ZOTERO_LOCAL", setupfull_text)
 
 
 if __name__ == "__main__":

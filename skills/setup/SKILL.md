@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Guided setup and live connection check for your study workspace on the official Google Antigravity Mobile app (Remote Control & Remote Agents); checks Google Drive, NotebookLM, Zotero Web API, Notion, connected plugins, and Style Reference.
+description: Guided setup and live connection check for your study workspace on the official Google Antigravity Mobile app (Remote Control & Remote Agents); checks Google Drive, NotebookLM, connected plugins, and default starter style.
 argument_hint: "[optional checks]"
 allowed_tools: Bash, Read
 ---
@@ -21,18 +21,14 @@ Use this skill when the user invokes `/setup` or asks to verify, fix, or configu
 
 Run all six checks silently before writing a single word to the user:
 
-1. **Runtime & execution surface:** Confirm Python 3.10+ (`python3 --version` or `py -3 --version`), detect whether running on a paired **Remote Control** workstation, a cloud **Remote Agents** environment, or local Android/Termux (`/sdcard/Documents` vs. `~/Documents/Brightspace-Courses`). Detect Gemini vs. Claude statefully without asking a survey question.
+1. **Runtime & execution surface:** Confirm Python 3.10+ (`python3 --version` or `py -3 --version`), detect whether running on a paired **Remote Control** workstation, a cloud **Remote Agents** environment, or local Android/Termux (`/sdcard/Documents` vs. `~/Downloads`). Detect Gemini vs. Claude statefully without asking a survey question.
 2. **NotebookLM connection:** Call `notebooklm` MCP `server_health` to check whether the server is reachable and `authenticated` is `true`. If `authenticated` is `true`, also call `notebook_list` to confirm live access. Never ask the user to tell you to check NotebookLM.
-3. **Browser takeover & Gemini web bridge readiness:**
-   - Check whether the `browser` subagent is available (Antigravity Mobile streams active browser subagents and forwarded `127.0.0.1:9495` localhost apps so the user can take over and sign in from their phone).
-   - Run `python3 "<plugin>/scripts/gemini_refine.py" state --workspace "<active_workspace>"` (or inspect `sync.gemini_web` in `course_config.json` / `.brightspace-sync/gemini_state.json`) to see whether a Gemini thread URL is already pinned or `sign_in_needed` is set.
-4. **Connected & companion plugins:** Check `~/.gemini/config/plugins/` (and `.agents/plugins/` when present) for official Google Workspace / GitHub / Notion plugins as well as cross-platform companions (`usage-monitor`, `agy-fast`, `ponytail`, `tokrim`). Also inspect the active workspace scope (`course_folder`, `main_plugin_repo`, or `out_of_folder`).
-5. **Notion plugin availability:** Check whether `~/.gemini/config/plugins/notion` exists or whether `notion-search` / `notion-create-pages` tools are available in the session (works natively over HTTPS and syncs to the Notion Android app).
-6. **Google Drive, saved profile, and Style Reference:**
+3. **Connected & companion plugins:** Check `~/.gemini/config/plugins/` (and `.agents/plugins/` when present) for official Google Workspace / GitHub plugins as well as cross-platform companions (`usage-monitor`, `agy-fast`, `ponytail`, `tokrim`). Also inspect the active workspace scope (`course_folder`, `main_plugin_repo`, or `out_of_folder`).
+4. **Google Drive, saved profile, and default starter style:**
    - Call `list_plugin_accounts` to check if `gdrive` is signed in (skip on Claude Code and check `~/.claude.json` / `./.mcp.json` instead).
    - Run `python3 "<plugin>/scripts/course_sync.py" profile-show` to inspect `courses_root`, `study_style`, `default_google_drive_enabled`, `drive_folder_id`, `drive_folder_name`, `default_notebooklm_enabled`, and `default_lock_mode`.
    - Check the active workspace or `courses_root` for any existing `course_config.json` with a linked `root_folder_id` / `drive_folder_id` or `drive_folder_name`.
-   - Check for any existing Style Card (`style-guides/*.md` in the course workspace or `~/.gemini/config/plugins/match-my-writing-style`), and confirm `skills/build-course-style/references/default-starter-style.md` is ready as the built-in fallback.
+   - Confirm `templates/default-starter-style.md` is ready as the built-in starter style fallback.
 
 ## Step B: Crisp Live Status Snapshot & Minimal Menu
 
@@ -45,11 +41,11 @@ Present a warm, readable, minimal menu-first response built from the real Step A
    - **Connect cloud study tools (optional 1-click upgrades):** Connect **NotebookLM**, **Google Drive**, or official Google Workspace plugins in **Settings -> Manage plugins** on Antigravity Mobile.
    - **Choose display style:** Switch between **Default** (cat banner and colored status dots), **Compact** (no mascot, tighter output), or **Plain Mode** (ASCII-only `[OK]`/`[!]` markers, saved outside Git).
 2. **Brief Connection Notes (Only What Needs Attention):**
-   - Summarize only the items from Step A that actually need action (`NotebookLM`, `Google Drive`, `Style Reference`, or optional `Notion Master Semester Hub`), reminding the student that course ZIP import works immediately even before connecting cloud tools.
-   - Only share technical details (such as `notebooklm-mcp-cli`, Zotero Web API env vars, `.agents/plugins/` paths, or companion plugin URLs) when the user explicitly asks for them, runs `/setupfull`, or is on Claude Code.
+   - Summarize only the items from Step A that actually need action (`NotebookLM` or `Google Drive`), reminding the student that course ZIP import works immediately even before connecting cloud tools.
+   - Only share technical details (such as `notebooklm-mcp-cli`, `.agents/plugins/` paths, or companion plugin URLs) when the user explicitly asks for them, runs `/setupfull`, or is on Claude Code.
 3. **Quota & Context Tip (2 short lines max, tailored to the detected runtime):**
    - **If Gemini on a Google plan is detected:** Local Python scripts sort courses with zero tokens while NotebookLM handles heavy course reading on its own quota; start a **new thread** or run `/compact` when context fills up.
-   - **If Claude is detected:** Local Python scripts handle course sorting; `/gemini-refine` packages feedback locally for Gemini web, and starting a fresh chat or running `/compact` keeps sessions lean.
+   - **If Claude is detected:** Local Python scripts handle course sorting alongside the Standalone Browser Study Panel (`127.0.0.1:9495`), and starting a fresh chat or running `/compact` keeps sessions lean.
 4. **Short Footer Line & Copy-Ready Next Commands:** End with one brief line letting the student know they can reply in plain English with their choice, ask *"Update Brightspace Study Sync to the latest version"* anytime, or paste any of these as the first line of a new chat message:
    - `/features` for a quick tour of everything this plugin can do on mobile and desktop
    - `/setupfull course` for full course setup, 2-way NotebookLM linking, and strictness rules
@@ -77,8 +73,8 @@ Only guide the user through what they picked or what still needs attention from 
 4. **Course project folders & mobile Study Sources Panel:**
    - Start right away with zero upfront folder setup (paired desktop defaults to `~/Downloads`, or `/sdcard/Documents/Brightspace-Courses` on local Android/Termux unless a custom `courses_root` is saved in `profile.json`).
    - Briefly explain that each synced course gets its own `<COURSE_CODE>/` folder so **Study Sources**, `manifest.json`, `course_config.json`, and `AGENTS.md` stay isolated per course, and that the `127.0.0.1:9495` Study Sources Panel streams directly into Antigravity Mobile via forwarded localhost.
-5. **Optional Master Notion Semester Hub, Official Plugins & Personal Style Reference:**
-   - Ask if they would like to enable `/notion-hub` (syncs straight to the Notion Android app), connect official **Google Docs / Sheets / Slides** or **GitHub** plugins in **Settings -> Manage plugins**, or drop in a past assignment/rubric for `/build-course-style`.
+5. **Optional Official Plugins & Starter Style:**
+   - Ask if they would like to connect official **Google Docs / Sheets / Slides** or **GitHub** plugins in **Settings -> Manage plugins**, and note that built-in formatting uses `templates/default-starter-style.md` automatically.
 6. **If everything is already `Ready`:**
    - Confirm everything is connected and ready, remind them to open each course's `<COURSE_CODE>/` folder as its own project so **Study Sources** stays isolated, and ask which course they want to sync first (or whether they want to update `drive_folder_name`, `courses_root`, or `study_style`).
 7. **Optional Display Style Choice (Quick 1-Line Preference):**
