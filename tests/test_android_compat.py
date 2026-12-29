@@ -124,6 +124,7 @@ class AndroidCompatTests(unittest.TestCase):
                 names = set(tf.getnames())
                 self.assertIn("brightspace-study-sync/plugin.json", names)
                 self.assertIn("brightspace-study-sync/mcp_config.json", names)
+                self.assertIn("brightspace-study-sync/.mcp.json", names)
                 self.assertIn("brightspace-study-sync/hooks/hooks.json", names)
                 self.assertIn("brightspace-study-sync/extensions/android/ANDROID.md", names)
                 self.assertFalse(any("/.git/" in n or "/tests/" in n for n in names))
@@ -131,9 +132,12 @@ class AndroidCompatTests(unittest.TestCase):
                 mcp_cfg = json.loads(tf.extractfile("brightspace-study-sync/mcp_config.json").read().decode("utf-8"))
                 self.assertEqual(mcp_cfg["mcpServers"]["study_panel"]["command"], "python3")
 
+                dot_mcp_cfg = json.loads(tf.extractfile("brightspace-study-sync/.mcp.json").read().decode("utf-8"))
+                self.assertEqual(dot_mcp_cfg["mcpServers"]["study_panel"]["command"], "python3")
+
                 hooks_raw = tf.extractfile("brightspace-study-sync/hooks/hooks.json").read()
                 self.assertNotIn(b"\r\n", hooks_raw)
-                self.assertIn(b'"command": "python3 -X utf8 scripts/claude_hooks.py', hooks_raw)
+                self.assertIn(b'"command": "python3 -X utf8 \\"${CLAUDE_PLUGIN_ROOT}/scripts/claude_hooks.py\\"', hooks_raw)
 
     def test_android_setup_check_reports_official_mobile_rows(self) -> None:
         import contextlib

@@ -41,7 +41,7 @@ def _prepare_payload(rel: Path, raw: bytes) -> bytes:
     rel_posix = rel.as_posix()
     if rel.suffix.lower() in LF_SUFFIXES:
         raw = raw.replace(b"\r\n", b"\n")
-    if rel_posix == "mcp_config.json":
+    if rel_posix in {"mcp_config.json", ".mcp.json"}:
         data = json.loads(raw.decode("utf-8"))
         if isinstance(data.get("mcpServers"), dict) and isinstance(data["mcpServers"].get("study_panel"), dict):
             data["mcpServers"]["study_panel"]["command"] = "python3"

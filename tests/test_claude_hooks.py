@@ -219,18 +219,32 @@ class ClaudeHooksAndValidatorTests(unittest.TestCase):
             self.assertTrue(0 < len(desc) < 1536, f"Bad description length in {sk}")
             self.assertNotIn("\u2014", sk.read_text(encoding="utf-8"), f"Em dash in {sk}")
 
-        # 3. hooks/hooks.json quoting + onFailure: block strictly on PreToolUse
-        hooks_cfg = json.loads((REPO_ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["brightspace-study-sync"]
+        # 3. hooks/hooks.json schema + ${CLAUDE_PLUGIN_ROOT} quoting + onFailure: block strictly on PreToolUse
+        hooks_root = json.loads((REPO_ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+        self.assertIn("hooks", hooks_root)
+        self.assertNotIn("brightspace-study-sync", hooks_root)
+        hooks_cfg = hooks_root["hooks"]
         for event_name, groups in hooks_cfg.items():
             for grp in groups:
                 for hk in grp.get("hooks", []):
                     cmd = hk.get("command", "")
-                    self.assertNotIn("${CLAUDE_PLUGIN_ROOT}", cmd, f"Unexpected CLAUDE_PLUGIN_ROOT in {event_name}")
+                    self.assertIn('"${CLAUDE_PLUGIN_ROOT}/scripts/claude_hooks.py"', cmd, f"Missing CLAUDE_PLUGIN_ROOT in {event_name}")
                     self.assertNotIn("${PLUGIN_ROOT}", cmd, f"Unexpected PLUGIN_ROOT in {event_name}")
                     if event_name == "PreToolUse":
                         self.assertEqual(hk.get("onFailure"), "block")
                     else:
                         self.assertNotIn("onFailure", hk, f"Unexpected onFailure on {event_name}")
+
+        # 3b. .claude-plugin/plugin.json relies on auto-discovered root agents/ and hooks/hooks.json
+        self.assertNotIn("agents", claude_pj)
+        self.assertNotIn("hooks", claude_pj)
+
+        # 3c. Root .mcp.json validity and required env keys
+        mcp_json = json.loads((REPO_ROOT / ".mcp.json").read_text(encoding="utf-8"))
+        sp_entry = mcp_json["mcpServers"]["study_panel"]
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/scripts/study_panel_mcp.py", sp_entry["args"])
+        self.assertEqual(sp_entry["env"]["BSS_PLUGIN_ROOT"], "${CLAUDE_PLUGIN_ROOT}")
+        self.assertEqual(sp_entry["env"]["PYTHONUTF8"], "1")
 
         # 4. rules/AGENTS.md size limits (<50 lines, <3072 bytes) & shell LF line endings
         rules_path = REPO_ROOT / "rules" / "AGENTS.md"
@@ -240,6 +254,26 @@ class ClaudeHooksAndValidatorTests(unittest.TestCase):
 
         for sh_rel in ("install.sh", "scripts/run_hook.sh"):
             self.assertNotIn(b"\r\n", (REPO_ROOT / sh_rel).read_bytes(), f"CRLF in {sh_rel}")
+
+    def test_pre_tool_use_non_bss_silent_fast_path(self) -> None:
+        import contextlib
+        import io
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            payload = json.dumps({
+                "cwd": tmp,
+                "tool_name": "Read",
+                "tool_input": {"file_path": "README.md"},
+            })
+            buf = io.StringIO()
+            with (
+                mock.patch.object(sys, "stdin", io.StringIO(payload)),
+                contextlib.redirect_stdout(buf),
+            ):
+                rc = claude_hooks.main(["pre-tool-use"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(buf.getvalue(), "")
 
 
 if __name__ == "__main__":

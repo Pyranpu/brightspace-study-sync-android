@@ -320,7 +320,7 @@ for skill_root in (plugin_dir / "skills", plugin_dir / "extensions" / "claude-co
                 content = content.replace('python "', f'{py_cmd} "')
             skill_md.write_text(content, encoding="utf-8")
 
-agents_src = plugin_dir / "extensions" / "claude-code" / ".claude" / "agents"
+agents_src = plugin_dir / "agents"
 if agents_src.is_dir():
     agents_dst = claude_user_dir / "agents"
     agents_dst.mkdir(parents=True, exist_ok=True)
