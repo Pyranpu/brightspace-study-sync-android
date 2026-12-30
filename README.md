@@ -12,7 +12,7 @@
 
 Run `/setup`, organize Brightspace course ZIPs, build AnkiDroid multiple-choice flashcard decks, and manage NotebookLM study hubs straight from your phone with one-handed approvals and push notifications.
 
-`Release: v0.4.3` | `Desktop Parity: v0.8.2` | `License: MIT` | `App: Official Google Antigravity (Android 14+)` | `Cost: Free & Open Source`
+`Release: v0.4.3` | `Desktop Parity: v0.8.3` | `License: MIT` | `App: Official Google Antigravity (Android 14+)` | `Cost: Free & Open Source`
 
 **[Google Antigravity on Google Play](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** | **[Antigravity Mobile Overview](https://antigravity.google/product/antigravity-mobile/)** | **[Setup Guide](docs/SETUP_GUIDE.md)** | **[User Guide](docs/USER_GUIDE.md)** | **[Release Notes](CHANGELOG.md)** | **[Desktop Edition](https://github.com/Pyranpu/brightspace-study-sync)**
 
