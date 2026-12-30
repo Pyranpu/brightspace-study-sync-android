@@ -1,0 +1,49 @@
+{
+  "name": "brightspace-study-sync",
+  "version": "0.4.4",
+  "description": "Sync Brightspace courses and Google Drive folders into clean, source-locked study workspaces using Google Antigravity Mobile, NotebookLM source locking, and AnkiDroid exports.",
+  "mcpServers": {
+    "study_panel": {
+      "command": "python3",
+      "args": ["${extensionPath}/scripts/study_panel_mcp.py"],
+      "env": {
+        "BSS_PLUGIN_ROOT": "${extensionPath}",
+        "PYTHONUTF8": "1"
+      }
+    }
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 \"${extensionPath}/scripts/policy_core.py\" before-tool"
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 \"${extensionPath}/scripts/policy_core.py\" after-tool"
+          }
+        ]
+      }
+    ],
+    "BeforeToolSelection": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 \"${extensionPath}/scripts/policy_core.py\" before-tool-selection"
+          }
+        ]
+      }
+    ]
+  }
+}

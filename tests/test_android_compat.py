@@ -114,8 +114,8 @@ class AndroidCompatTests(unittest.TestCase):
 
             catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
             self.assertEqual(catalog["platform"], "android-official")
-            self.assertEqual(catalog["version"], "0.4.3-android")
-            self.assertEqual(catalog["desktop_base_version"], "0.8.2")
+            self.assertEqual(catalog["version"], "0.4.4-android")
+            self.assertEqual(catalog["desktop_base_version"], "0.8.3")
             self.assertEqual(catalog["repository"], "https://github.com/Pyranpu/brightspace-study-sync-android")
             self.assertIn("com.google.android.apps.antigravity", catalog["official_app_url"])
             self.assertGreater(catalog["file_count"], 20)
@@ -126,6 +126,16 @@ class AndroidCompatTests(unittest.TestCase):
                 self.assertIn("brightspace-study-sync/mcp_config.json", names)
                 self.assertIn("brightspace-study-sync/.mcp.json", names)
                 self.assertIn("brightspace-study-sync/hooks/hooks.json", names)
+                self.assertIn("brightspace-study-sync/TOOL_MANIFEST.json", names)
+                self.assertIn("brightspace-study-sync/gemini-extension.json", names)
+                self.assertIn("brightspace-study-sync/scripts/policy_core.py", names)
+                self.assertIn("brightspace-study-sync/scripts/doctor.py", names)
+                self.assertIn("brightspace-study-sync/scripts/course_sync_io.py", names)
+                self.assertIn("brightspace-study-sync/scripts/course_sync_html.py", names)
+                self.assertIn("brightspace-study-sync/scripts/course_sync_reports.py", names)
+                self.assertIn("brightspace-study-sync/scripts/study_panel_tools.py", names)
+                self.assertIn("brightspace-study-sync/scripts/study_panel_state.py", names)
+                self.assertIn("brightspace-study-sync/scripts/study_panel_http.py", names)
                 self.assertIn("brightspace-study-sync/extensions/android/ANDROID.md", names)
                 self.assertFalse(any("/.git/" in n or "/tests/" in n for n in names))
 
@@ -134,6 +144,15 @@ class AndroidCompatTests(unittest.TestCase):
 
                 dot_mcp_cfg = json.loads(tf.extractfile("brightspace-study-sync/.mcp.json").read().decode("utf-8"))
                 self.assertEqual(dot_mcp_cfg["mcpServers"]["study_panel"]["command"], "python3")
+
+                gem_raw = tf.extractfile("brightspace-study-sync/gemini-extension.json").read()
+                self.assertNotIn(b"\r\n", gem_raw)
+                gem_cfg = json.loads(gem_raw.decode("utf-8"))
+                self.assertEqual(gem_cfg["mcpServers"]["study_panel"]["command"], "python3")
+                for groups in gem_cfg["hooks"].values():
+                    for group in groups:
+                        for hook in group.get("hooks", []):
+                            self.assertTrue(hook["command"].startswith("python3 "))
 
                 hooks_raw = tf.extractfile("brightspace-study-sync/hooks/hooks.json").read()
                 self.assertNotIn(b"\r\n", hooks_raw)

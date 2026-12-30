@@ -13,7 +13,7 @@
  * 4. Paste the Web App URL and BSS_BRIDGE_TOKEN into bss-drive-sync.user.js.
  */
 
-const BRIDGE_VERSION = "0.4.3";
+const BRIDGE_VERSION = "0.4.4";
 const TOKEN_PROPERTY_KEY = "BSS_BRIDGE_TOKEN";
 const DEFAULT_ROOT_FOLDER = "Brightspace";
 const SNAPSHOT_FILENAME = "mobile_sync_snapshot.json";

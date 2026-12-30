@@ -2,6 +2,19 @@
 
 `brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
 
+## [0.4.4] - 2026-12-29
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.3`.
+
+### Added
+- **BSS-060 Modular Parity & MCP Tool Cap (`TOOL_MANIFEST.json`, `scripts/course_sync_*.py`, `scripts/study_panel_*.py`):** Ported Desktop's strangler-fig modules (`course_sync_io.py`, `course_sync_html.py`, `course_sync_reports.py`, `study_panel_tools.py`, `study_panel_state.py`, `study_panel_http.py`) with full re-exports while keeping Android `/sdcard/Documents/Brightspace-Courses`, `termux-clipboard-set`, and `python3` behavior intact. Added `TOOL_MANIFEST.json` covering Android's 18 tools (omitting Desktop's Chrome-only `app_get_extension_pair_code`) with default `tools/list` capped at 15 tools (`BSS_MCP_PROFILE=full` exposes all 18).
+- **BSS-060 Policy Core, Gemini Manifest & Doctor (`scripts/policy_core.py`, `gemini-extension.json`, `scripts/doctor.py`):** Ported runtime-agnostic `policy_core.py` (with `check_auth_expiry_response`), converted `scripts/claude_hooks.py` to a thin adapter over `policy_core.py`, added Android `gemini-extension.json` using `python3`, and wired `course_sync.py doctor` with Android/Termux `python3` and `/sdcard/Documents` storage checks.
+- **BSS-060 Parity & Hardening Tests:** Added `tests/test_tool_manifest.py`, `tests/test_policy_core.py`, `tests/test_doctor.py`, and `tests/test_android_bridge_hardening.py` (covering GET-only Valence `/d2l/api/versions/` negotiation, Node auth-expiry checks, and HTTP `/api/tool` + `/api/upload` SSO rejection).
+
+### Changed
+- **Mobile Bridge Auth-Expiry & Valence Version Negotiation (`extensions/android/bss-drive-sync.user.js`, `scripts/study_panel_http.py`):** Ported `detectAuthExpiryResponse`, `parseJsonResponseChecked`, `VALENCE_FALLBACK_VERSIONS`, and GET-only `probeValenceVersions` (`/d2l/api/versions/`) into the Tampermonkey userscript (with sandbox-safe conditional `module.exports` and `@version 0.4.4`) and bumped `google_apps_script_bridge.gs` to `0.4.4`. Guarded Android loopback `/api/tool` and `/api/upload` handlers with `policy_core.check_auth_expiry_response` returning HTTP 401 (`auth_expired: true`) on HTML SSO redirects.
+- **Packager & Dist Rebuild (`scripts/package_android_plugin.py`, `dist/`):** Extended `python3` and LF normalization to `gemini-extension.json` alongside `.mcp.json`, `mcp_config.json`, and `hooks/hooks.json`. Rebuilt `dist/brightspace-study-sync-android.tar.gz` and `dist/catalog_entry.json` (`0.4.4-android`, `desktop_base_version: 0.8.3`).
+
 ## [0.4.3] - 2026-12-27
 
 **Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.2`.

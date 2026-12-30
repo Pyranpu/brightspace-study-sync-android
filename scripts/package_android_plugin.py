@@ -46,6 +46,24 @@ def _prepare_payload(rel: Path, raw: bytes) -> bytes:
         if isinstance(data.get("mcpServers"), dict) and isinstance(data["mcpServers"].get("study_panel"), dict):
             data["mcpServers"]["study_panel"]["command"] = "python3"
         return (json.dumps(data, indent=2) + "\n").encode("utf-8")
+    if rel_posix == "gemini-extension.json":
+        data = json.loads(raw.decode("utf-8"))
+        if isinstance(data.get("mcpServers"), dict) and isinstance(data["mcpServers"].get("study_panel"), dict):
+            data["mcpServers"]["study_panel"]["command"] = "python3"
+        hooks = data.get("hooks")
+        if isinstance(hooks, dict):
+            for groups in hooks.values():
+                if not isinstance(groups, list):
+                    continue
+                for group in groups:
+                    if not isinstance(group, dict):
+                        continue
+                    for hook in group.get("hooks", []):
+                        if isinstance(hook, dict) and isinstance(hook.get("command"), str):
+                            cmd = hook["command"]
+                            if cmd.startswith("python "):
+                                hook["command"] = "python3 " + cmd[len("python "):]
+        return (json.dumps(data, indent=2) + "\n").encode("utf-8")
     if rel_posix == "hooks/hooks.json":
         text = raw.decode("utf-8").replace('"command": "python ', '"command": "python3 ')
         return text.encode("utf-8")

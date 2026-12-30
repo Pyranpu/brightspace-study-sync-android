@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Brightspace Study Sync - Drive Bridge
 // @namespace    https://github.com/Pyranpu/brightspace-study-sync-android
-// @version      0.4.3
+// @version      0.4.4
 // @description  Sync Brightspace course metadata, announcements, deadlines, and downloadable files (<= 20 MB) from Edge or Firefox on Android directly to Google Drive.
 // @author       Pyranpu
 // @match        *://*.brightspace.com/*
@@ -18,7 +18,14 @@
 (function () {
   "use strict";
 
-  const BRIDGE_VERSION = "0.4.3";
+  const BRIDGE_VERSION = "0.4.4";
+  const VALENCE_PROBE_TIMEOUT_MS = 5000;
+  const VALENCE_FALLBACK_VERSIONS = Object.freeze({
+    lp: Object.freeze(["1.46", "1.45", "1.44", "1.43", "1.42", "1.40"]),
+    le: Object.freeze(["1.75", "1.74", "1.72", "1.70", "1.68", "1.67", "1.65", "1.45"]),
+  });
+  const SSO_AUTH_EXPIRY_RE = /(?:shibboleth|microsoftonline|azure\s*ad|azuread|samlrequest|samlresponse|urn:oasis:names:tc:saml|<title>\s*(?:sign\s+in|log\s*in)\b|adfs\/ls|\/d2l\/lp\/auth\/login)/i;
+  const HTML_PREFIX_RE = /^\s*(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i;
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
   const HOST_ID = "bss-drive-bridge-host";
   const KEYS = {
@@ -64,7 +71,309 @@
     ".zip",
   ]);
 
-  if (document.getElementById(HOST_ID)) {
+  function detectAuthExpiryResponse(contentType, bodyText, statusCode = 200) {
+    const ctRaw = String(contentType || "").trim();
+    const ctBase = ctRaw.split(";", 1)[0].trim().toLowerCase();
+    const isJson = ctBase === "application/json" || ctBase.endsWith("+json");
+    const sample = String(bodyText || "").slice(0, 8192);
+    const looksHtml = HTML_PREFIX_RE.test(sample);
+    const ssoMatch = sample.match(SSO_AUTH_EXPIRY_RE);
+    const code = Number(statusCode) || 0;
+
+    if (code === 401 || code === 403) {
+      return {
+        expired: true,
+        isJson,
+        statusCode: code,
+        contentType: ctRaw,
+        matched: `http_${code}`,
+        error: `Session expired (HTTP ${code}). Re-login to Brightspace and try again.`,
+      };
+    }
+
+    if (ssoMatch && (!isJson || looksHtml)) {
+      const marker = ssoMatch[0].trim();
+      return {
+        expired: true,
+        isJson,
+        statusCode: code,
+        contentType: ctRaw,
+        matched: marker,
+        error: `Session expired: HTML SSO/login redirect (${marker}) returned instead of JSON (HTTP ${code}). Re-login to Brightspace and try again.`,
+      };
+    }
+
+    if (!isJson) {
+      if (looksHtml || ctBase.includes("text/html")) {
+        return {
+          expired: true,
+          isJson: false,
+          statusCode: code,
+          contentType: ctRaw,
+          matched: "html_non_json",
+          error: `Session expired or HTML login page returned (HTTP ${code}, Content-Type: ${ctRaw || "missing"}). Re-login to Brightspace and try again.`,
+        };
+      }
+      return {
+        expired: true,
+        isJson: false,
+        statusCode: code,
+        contentType: ctRaw,
+        matched: "non_json_content_type",
+        error: `Unexpected non-JSON response (HTTP ${code}, Content-Type: ${ctRaw || "missing"}). Expected application/json.`,
+      };
+    }
+
+    return {
+      expired: false,
+      isJson: true,
+      statusCode: code,
+      contentType: ctRaw,
+      matched: "",
+      error: "",
+    };
+  }
+
+  async function parseJsonResponseChecked(resp, contextLabel = "response") {
+    const status = resp && typeof resp.status === "number" ? resp.status : 0;
+    const contentType =
+      resp && resp.headers && typeof resp.headers.get === "function"
+        ? String(resp.headers.get("content-type") || "")
+        : "";
+    let bodyText = "";
+    try {
+      if (resp && typeof resp.text === "function") {
+        bodyText = await resp.text();
+      } else if (resp && typeof resp.json === "function") {
+        const parsedFallback = await resp.json();
+        bodyText = JSON.stringify(parsedFallback);
+      }
+    } catch (err) {
+      return {
+        ok: false,
+        authExpired: false,
+        status,
+        contentType,
+        data: {},
+        error: `Failed reading ${contextLabel}: ${err && err.message ? err.message : String(err)}`,
+      };
+    }
+
+    const hasHeaders = Boolean(resp && resp.headers && typeof resp.headers.get === "function");
+    const effectiveCt = hasHeaders
+      ? contentType
+      : (resp && typeof resp.json === "function" && !HTML_PREFIX_RE.test(bodyText) ? "application/json" : "");
+    const authCheck = detectAuthExpiryResponse(effectiveCt, bodyText, status);
+    if (authCheck.expired) {
+      return {
+        ok: false,
+        authExpired: true,
+        status,
+        contentType: authCheck.contentType,
+        matched: authCheck.matched,
+        data: {},
+        error: authCheck.error,
+      };
+    }
+
+    let data = {};
+    if (bodyText.trim()) {
+      try {
+        data = JSON.parse(bodyText);
+      } catch (_err) {
+        return {
+          ok: false,
+          authExpired: false,
+          status,
+          contentType: authCheck.contentType,
+          data: {},
+          error: `Invalid JSON body in ${contextLabel} (HTTP ${status}).`,
+        };
+      }
+    }
+
+    if (status < 200 || status >= 300) {
+      return {
+        ok: false,
+        authExpired: false,
+        status,
+        contentType: authCheck.contentType,
+        data,
+        error: `Unexpected HTTP ${status} for ${contextLabel}.`,
+      };
+    }
+
+    return {
+      ok: true,
+      authExpired: false,
+      status,
+      contentType: authCheck.contentType,
+      data,
+      error: "",
+    };
+  }
+
+  function _compareVersionStrings(a, b) {
+    const pa = String(a || "").split(".").map((n) => Number.parseInt(n, 10) || 0);
+    const pb = String(b || "").split(".").map((n) => Number.parseInt(n, 10) || 0);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i += 1) {
+      const da = pa[i] || 0;
+      const db = pb[i] || 0;
+      if (da !== db) return da - db;
+    }
+    return 0;
+  }
+
+  function selectValenceVersionsFromPayload(payload) {
+    const rows = Array.isArray(payload) ? payload : [];
+    const supported = { lp: [], le: [] };
+    const picked = { lp: "", le: "" };
+
+    for (const row of rows) {
+      if (!row || typeof row !== "object") continue;
+      const code = String(row.ProductCode || "").trim().toLowerCase();
+      if (code !== "lp" && code !== "le") continue;
+      const list = Array.isArray(row.SupportedVersions)
+        ? row.SupportedVersions.map((v) => String(v || "").trim()).filter((v) => /^\d+\.\d+$/.test(v))
+        : [];
+      const latest = String(row.LatestVersion || "").trim();
+      if (/^\d+\.\d+$/.test(latest) && !list.includes(latest)) {
+        list.push(latest);
+      }
+      list.sort((a, b) => _compareVersionStrings(b, a));
+      if (list.length > 0) {
+        supported[code] = list;
+        picked[code] = /^\d+\.\d+$/.test(latest) ? latest : list[0];
+      }
+    }
+
+    return {
+      lp: picked.lp || VALENCE_FALLBACK_VERSIONS.lp[0],
+      le: picked.le || VALENCE_FALLBACK_VERSIONS.le[0],
+      supported: {
+        lp: supported.lp.length > 0 ? supported.lp : [...VALENCE_FALLBACK_VERSIONS.lp],
+        le: supported.le.length > 0 ? supported.le : [...VALENCE_FALLBACK_VERSIONS.le],
+      },
+      discovered: Boolean(picked.lp || picked.le),
+    };
+  }
+
+  function isValidHttpsOrigin(originStr) {
+    try {
+      const parsed = new URL(String(originStr || "").trim());
+      return parsed.protocol === "https:" && Boolean(parsed.hostname);
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  async function probeValenceVersions(originStr, options = {}) {
+    const origin = String(originStr || "").trim().replace(/\/+$/, "");
+    if (!isValidHttpsOrigin(origin)) {
+      return {
+        ok: false,
+        authExpired: false,
+        source: "invalid_origin",
+        error: "Invalid HTTPS Brightspace origin.",
+        lp: VALENCE_FALLBACK_VERSIONS.lp[0],
+        le: VALENCE_FALLBACK_VERSIONS.le[0],
+        candidates: VALENCE_FALLBACK_VERSIONS,
+      };
+    }
+
+    const fetchImpl = typeof options.fetchImpl === "function" ? options.fetchImpl : fetch;
+    const timeoutMs =
+      Number.isInteger(options.timeoutMs) && options.timeoutMs > 0
+        ? options.timeoutMs
+        : VALENCE_PROBE_TIMEOUT_MS;
+    const versionsUrl = `${origin}/d2l/api/versions/`;
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+    try {
+      const fetchOpts = {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        credentials: "include",
+      };
+      if (controller) {
+        fetchOpts.signal = controller.signal;
+      }
+      const resp = await fetchImpl(versionsUrl, fetchOpts);
+      const parsed = await parseJsonResponseChecked(resp, "Valence /d2l/api/versions/");
+      if (parsed.authExpired) {
+        return {
+          ok: false,
+          authExpired: true,
+          source: "auth_expired",
+          error: parsed.error,
+          status: parsed.status,
+          lp: VALENCE_FALLBACK_VERSIONS.lp[0],
+          le: VALENCE_FALLBACK_VERSIONS.le[0],
+          candidates: VALENCE_FALLBACK_VERSIONS,
+        };
+      }
+      if (!parsed.ok) {
+        return {
+          ok: true,
+          authExpired: false,
+          source: "fallback",
+          warning: `Valence version probe returned HTTP ${parsed.status}; using fallback candidate versions.`,
+          lp: VALENCE_FALLBACK_VERSIONS.lp[0],
+          le: VALENCE_FALLBACK_VERSIONS.le[0],
+          candidates: VALENCE_FALLBACK_VERSIONS,
+        };
+      }
+      const sel = selectValenceVersionsFromPayload(parsed.data);
+      return {
+        ok: true,
+        authExpired: false,
+        source: sel.discovered ? "discovered" : "fallback",
+        lp: sel.lp,
+        le: sel.le,
+        candidates: sel.supported,
+      };
+    } catch (err) {
+      return {
+        ok: true,
+        authExpired: false,
+        source: "fallback",
+        warning: `Valence version probe failed (${err && err.message ? err.message : String(err)}); using fallback candidate versions.`,
+        lp: VALENCE_FALLBACK_VERSIONS.lp[0],
+        le: VALENCE_FALLBACK_VERSIONS.le[0],
+        candidates: VALENCE_FALLBACK_VERSIONS,
+      };
+    } finally {
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
+      }
+    }
+  }
+
+  function _uniqueVersions(preferred, fallbackList) {
+    const out = [];
+    for (const v of [preferred, ...(fallbackList || [])]) {
+      const clean = String(v || "").trim();
+      if (/^\d+\.\d+$/.test(clean) && !out.includes(clean)) {
+        out.push(clean);
+      }
+    }
+    return out;
+  }
+
+  if (typeof module !== "undefined" && module && module.exports) {
+    module.exports = {
+      BRIDGE_VERSION,
+      VALENCE_FALLBACK_VERSIONS,
+      detectAuthExpiryResponse,
+      parseJsonResponseChecked,
+      selectValenceVersionsFromPayload,
+      probeValenceVersions,
+    };
+  }
+
+  if (typeof document === "undefined" || !document.documentElement || document.getElementById(HOST_ID)) {
     return;
   }
 
@@ -242,26 +551,31 @@
           credentials: "include",
           headers: { Accept: "application/json" },
         });
-        if (!res.ok) {
+        const checked = await parseJsonResponseChecked(res, path);
+        if (checked.authExpired) {
+          const authErr = new Error(checked.error);
+          authErr.authExpired = true;
+          throw authErr;
+        }
+        if (!checked.ok) {
           continue;
         }
-        const contentType = String(res.headers.get("content-type") || "").toLowerCase();
-        if (!contentType.includes("json")) {
-          continue;
+        return checked.data;
+      } catch (err) {
+        if (err && err.authExpired) {
+          throw err;
         }
-        return await res.json();
-      } catch (_err) {
         // Try next API version or DOM fallback.
       }
     }
     return null;
   }
 
-  async function fetchCourseMetadata(orgUnitId) {
-    const enrollment = await fetchJsonWithFallback([
-      `/d2l/api/lp/1.43/enrollments/myenrollments/${orgUnitId}`,
-      `/d2l/api/lp/1.40/enrollments/myenrollments/${orgUnitId}`,
-    ]);
+  async function fetchCourseMetadata(orgUnitId, lpVersions) {
+    const versions = _uniqueVersions(lpVersions && lpVersions[0], lpVersions || VALENCE_FALLBACK_VERSIONS.lp);
+    const enrollment = await fetchJsonWithFallback(
+      versions.map((ver) => `/d2l/api/lp/${ver}/enrollments/myenrollments/${orgUnitId}`)
+    );
     let title = "";
     let codeHint = "";
     if (enrollment && enrollment.OrgUnit) {
@@ -481,12 +795,11 @@
     return items;
   }
 
-  async function fetchAnnouncements(orgUnitId) {
-    const data = await fetchJsonWithFallback([
-      `/d2l/api/le/1.75/${orgUnitId}/news/`,
-      `/d2l/api/le/1.67/${orgUnitId}/news/`,
-      `/d2l/api/le/1.45/${orgUnitId}/news/`,
-    ]);
+  async function fetchAnnouncements(orgUnitId, leVersions) {
+    const versions = _uniqueVersions(leVersions && leVersions[0], leVersions || VALENCE_FALLBACK_VERSIONS.le);
+    const data = await fetchJsonWithFallback(
+      versions.map((ver) => `/d2l/api/le/${ver}/${orgUnitId}/news/`)
+    );
     if (Array.isArray(data)) {
       return data.slice(0, 25).map((item) => ({
         id: String(item.Id || ""),
@@ -513,16 +826,15 @@
     return domItems;
   }
 
-  async function fetchCalendarDeadlines(orgUnitId) {
+  async function fetchCalendarDeadlines(orgUnitId, leVersions) {
     const now = new Date();
     const start = new Date(now.getTime() - 7 * 86400000).toISOString();
     const end = new Date(now.getTime() + 120 * 86400000).toISOString();
     const query = `orgUnitIdsCSV=${encodeURIComponent(orgUnitId)}&startDateTime=${encodeURIComponent(start)}&endDateTime=${encodeURIComponent(end)}`;
-    const data = await fetchJsonWithFallback([
-      `/d2l/api/le/1.75/calendar/events/myEvents/?${query}`,
-      `/d2l/api/le/1.67/calendar/events/myEvents/?${query}`,
-      `/d2l/api/le/1.45/calendar/events/myEvents/?${query}`,
-    ]);
+    const versions = _uniqueVersions(leVersions && leVersions[0], leVersions || VALENCE_FALLBACK_VERSIONS.le);
+    const data = await fetchJsonWithFallback(
+      versions.map((ver) => `/d2l/api/le/${ver}/calendar/events/myEvents/?${query}`)
+    );
     const list = data && Array.isArray(data.Objects) ? data.Objects : Array.isArray(data) ? data : [];
     return list.slice(0, 50).map((evt) => ({
       id: String(evt.CalendarEventId || evt.Id || ""),
@@ -884,16 +1196,29 @@
       setBusy(true);
       const warnings = [];
       try {
+        setStatus("Checking Brightspace API versions...", "busy");
+        const versionInfo = await probeValenceVersions(window.location.origin);
+        if (versionInfo.authExpired) {
+          throw new Error(versionInfo.error || "Session expired. Re-login to Brightspace and try again.");
+        }
+        if (versionInfo.warning) {
+          warnings.push(versionInfo.warning);
+        }
+        const lpCandidates = versionInfo.candidates && versionInfo.candidates.lp
+          ? _uniqueVersions(versionInfo.lp, versionInfo.candidates.lp)
+          : VALENCE_FALLBACK_VERSIONS.lp;
+        const leCandidates = versionInfo.candidates && versionInfo.candidates.le
+          ? _uniqueVersions(versionInfo.le, versionInfo.candidates.le)
+          : VALENCE_FALLBACK_VERSIONS.le;
+
         setStatus("Reading course metadata, announcements, deadlines, and TOC...", "busy");
         const [course, tocData, announcements, calDeadlines] = await Promise.all([
-          fetchCourseMetadata(orgUnitId),
-          fetchJsonWithFallback([
-            `/d2l/api/le/1.75/${orgUnitId}/content/toc`,
-            `/d2l/api/le/1.67/${orgUnitId}/content/toc`,
-            `/d2l/api/le/1.45/${orgUnitId}/content/toc`,
-          ]),
-          fetchAnnouncements(orgUnitId),
-          fetchCalendarDeadlines(orgUnitId),
+          fetchCourseMetadata(orgUnitId, lpCandidates),
+          fetchJsonWithFallback(
+            leCandidates.map((ver) => `/d2l/api/le/${ver}/${orgUnitId}/content/toc`)
+          ),
+          fetchAnnouncements(orgUnitId, leCandidates),
+          fetchCalendarDeadlines(orgUnitId, leCandidates),
         ]);
 
         let rawItems = [];
