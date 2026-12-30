@@ -1382,7 +1382,7 @@ test("panel.js fixes makeToggleSwitch arg order, XSS sink, stale banner clearing
     "viewerCopyBtn must use copyTextToClipboard",
   );
   assert.equal(panelJs.includes("Copied Neon Context Packet"), false);
-  assert.ok(panelJs.includes('version: "0.8.1"'));
+  assert.ok(panelJs.includes('version: "0.4.5"'));
 });
 
 test("background.js allows viewContent HTML, rejects Home.htm, isolates multi-tab armed intents, and handles fast completion race", async (t) => {

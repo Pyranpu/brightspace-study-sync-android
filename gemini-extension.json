@@ -1,6 +1,6 @@
 {
   "name": "brightspace-study-sync",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Sync Brightspace courses and Google Drive folders into clean, source-locked study workspaces using Google Antigravity Mobile, NotebookLM source locking, and AnkiDroid exports.",
   "mcpServers": {
     "study_panel": {

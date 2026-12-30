@@ -2,6 +2,14 @@
 
 `brightspace-study-sync-android` tracks its own version numbers independently from the desktop plugin ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync)). Each Android release notes which version of the desktop plugin has been moved over (`desktopBaseVersion` in `plugin.json`).
 
+## [0.4.5] - 2026-12-30
+
+**Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.4`.
+
+### Changed
+- **Starter-Style Figure Scaling & 100% Print-Scale QA (`BSS-061`, `templates/default-starter-style.md`):** Ported Desktop `v0.8.4` starter-style updates separating `single_column` (`80-85 mm`), `full_width` (`170-180 mm`), and `16:9` slide canvases as distinct 1:1 layout profiles at `300-600 DPI`, coupling non-text primitive weights jointly to font size and DPI, and adding a 100% print-scale embed QA check (`<= 5%` width/DPI parity).
+- **Version, README & Packager Sync (`v0.4.5` / `desktopBaseVersion: 0.8.4`):** Bumped manifests, `install.sh`, `extensions/android/bss-drive-sync.user.js`, `extensions/android/google_apps_script_bridge.gs`, `README.md`, `ANDROID.md`, active docs, and version-pinned tests to `v0.4.5` (`v0.8.4` Desktop parity), and rebuilt `dist/brightspace-study-sync-android.tar.gz` and `dist/catalog_entry.json` (`0.4.5-android`, `desktop_base_version: 0.8.4`, LF-clean).
+
 ## [0.4.4] - 2026-12-29
 
 **Desktop Parity Base:** Moved over from `Pyranpu/brightspace-study-sync` `v0.8.3`.

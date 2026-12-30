@@ -45,7 +45,7 @@ class AndroidBridgeHardeningTests(unittest.TestCase):
 const assert = require("node:assert/strict");
 const bridge = require({json.dumps(str(USERSCRIPT_PATH))});
 
-assert.equal(bridge.BRIDGE_VERSION, "0.4.4");
+assert.equal(bridge.BRIDGE_VERSION, "0.4.5");
 
 const okRes = bridge.detectAuthExpiryResponse("application/json; charset=utf-8", '{{"items":[]}}', 200);
 assert.equal(okRes.expired, false);

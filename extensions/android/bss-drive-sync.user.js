@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Brightspace Study Sync - Drive Bridge
 // @namespace    https://github.com/Pyranpu/brightspace-study-sync-android
-// @version      0.4.4
+// @version      0.4.5
 // @description  Sync Brightspace course metadata, announcements, deadlines, and downloadable files (<= 20 MB) from Edge or Firefox on Android directly to Google Drive.
 // @author       Pyranpu
 // @match        *://*.brightspace.com/*
@@ -18,7 +18,7 @@
 (function () {
   "use strict";
 
-  const BRIDGE_VERSION = "0.4.4";
+  const BRIDGE_VERSION = "0.4.5";
   const VALENCE_PROBE_TIMEOUT_MS = 5000;
   const VALENCE_FALLBACK_VERSIONS = Object.freeze({
     lp: Object.freeze(["1.46", "1.45", "1.44", "1.43", "1.42", "1.40"]),

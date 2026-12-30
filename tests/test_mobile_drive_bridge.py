@@ -42,7 +42,7 @@ class MobileDriveBridgeTests(unittest.TestCase):
             "// ==UserScript==",
             "// @name",
             "// @namespace",
-            "// @version      0.4.4",
+            "// @version      0.4.5",
             "// @match        *://*.brightspace.com/*",
             "// @match        *://*.d2l.*/*",
             "// @grant        GM_xmlhttpRequest",
@@ -109,8 +109,8 @@ class MobileDriveBridgeTests(unittest.TestCase):
     def test_android_md_refreshed_and_free_of_stripped_skills(self) -> None:
         text = ANDROID_MD.read_text(encoding="utf-8")
         for required in (
-            "Release: v0.4.4",
-            "Ported from Desktop: v0.8.3",
+            "Release: v0.4.5",
+            "Ported from Desktop: v0.8.4",
             "MOBILE_DRIVE_BRIDGE.md",
             "Mobile Browser-to-Drive Sync (Tampermonkey + Apps Script)",
             "Settings -> Manage plugins",

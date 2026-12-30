@@ -1,5 +1,5 @@
 /**
- * Brightspace Study Sync - Mobile Browser-to-Google-Drive Bridge (v0.4.3)
+ * Brightspace Study Sync - Mobile Browser-to-Google-Drive Bridge (v0.4.5)
  *
  * Self-hosted Google Apps Script Web App template.
  * Setup:
@@ -13,7 +13,7 @@
  * 4. Paste the Web App URL and BSS_BRIDGE_TOKEN into bss-drive-sync.user.js.
  */
 
-const BRIDGE_VERSION = "0.4.4";
+const BRIDGE_VERSION = "0.4.5";
 const TOKEN_PROPERTY_KEY = "BSS_BRIDGE_TOKEN";
 const DEFAULT_ROOT_FOLDER = "Brightspace";
 const SNAPSHOT_FILENAME = "mobile_sync_snapshot.json";

@@ -12,7 +12,7 @@
 
 Run `/setup`, organize Brightspace course ZIPs, build AnkiDroid multiple-choice flashcard decks, and manage NotebookLM study hubs straight from your phone with one-handed approvals and push notifications.
 
-`Release: v0.4.3` | `Desktop Parity: v0.8.2` | `License: MIT` | `App: Official Google Antigravity (Android 14+)` | `Cost: Free & Open Source`
+`Release: v0.4.5` | `Desktop Parity: v0.8.4` | `License: MIT` | `App: Official Google Antigravity (Android 14+)` | `Cost: Free & Open Source`
 
 **[Google Antigravity on Google Play](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** | **[Antigravity Mobile Overview](https://antigravity.google/product/antigravity-mobile/)** | **[Setup Guide](docs/SETUP_GUIDE.md)** | **[User Guide](docs/USER_GUIDE.md)** | **[Release Notes](CHANGELOG.md)** | **[Desktop Edition](https://github.com/Pyranpu/brightspace-study-sync)**
 
@@ -39,7 +39,7 @@ Keep your course files on your laptop or desktop and drive everything (including
    ```bash
    agy plugin install https://github.com/Pyranpu/brightspace-study-sync-android
    ```
-   *(Or run `install.ps1` on Windows / `install.sh` on macOS & Linux. Already running desktop `brightspace-study-sync` `v0.8.2` on your PC? You do not need to overwrite it; your phone controls it directly over Remote Control.)*
+   *(Or run `install.ps1` on Windows / `install.sh` on macOS & Linux. Already running desktop `brightspace-study-sync` `v0.8.4` on your PC? You do not need to overwrite it; your phone controls it directly over Remote Control.)*
 3. **Pair your phone** by scanning the QR code in Antigravity Desktop (encrypted Remote Control).
 4. **Enable & run from your phone:**
    - Open **Settings -> Manage plugins -> `<Your Computer> plugins`** and turn on **Brightspace Study Sync**.
@@ -129,13 +129,13 @@ Want to kick off lightweight study tasks in Google's cloud when your computer is
 
 This Android edition pairs with the official **Google Antigravity** mobile app (Remote Control + Remote Agents) and adapts mobile-specific workflows (like **AnkiDroid** local `.tsv`/`.csv` import and one-handed mobile `/setup` flows) while staying 100% compatible with **[Brightspace Study Sync (Desktop)](https://github.com/Pyranpu/brightspace-study-sync)**.
 
-| Feature | Android Edition (This Repo, `v0.4.3`) | Desktop Edition ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync), `v0.8.2`) |
+| Feature | Android Edition (This Repo, `v0.4.5`) | Desktop Edition ([`Pyranpu/brightspace-study-sync`](https://github.com/Pyranpu/brightspace-study-sync), `v0.8.4`) |
 | :--- | :--- | :--- |
 | **Official Antigravity App** | Google Play (**Antigravity Mobile** for Android 14+, Remote Control + Remote Agents) | Antigravity Desktop App / CLI (Windows, macOS, Linux) |
 | **Brightspace ZIP Sorting & Quiz Stripping** | Full support via Remote Control, Remote Agents, or on-device Python | Full local support (`Downloads` -> `Documents/Brightspace-Courses`) |
 | **Mobile Browser-to-Drive Sync** | Direct from Edge Stable or Firefox for Android via Tampermonkey + self-hosted Apps Script ([guide](extensions/android/MOBILE_DRIVE_BRIDGE.md)) | Desktop browser extension / Chrome bridge |
 | **Study Sources Panel (`127.0.0.1:9495`)** | Streamed via Remote Control (paired PC) or local Termux mobile browser (not available in cloud-only Remote Agents) | Native in-app panel + local browser |
-| **Interactive `/features` Tour & 6-Step Onboarding** | Full support (`v0.8.2` parity) | Full support (`v0.8.2`) |
+| **Interactive `/features` Tour & 6-Step Onboarding** | Full support (`v0.8.4` parity) | Full support (`v0.8.4`) |
 | **NotebookLM Lock Levels & Cheat Sheets** | Full support | Full support |
 | **Anki Flashcards & Image Occlusion** | Local `.tsv`/`.csv` import into **AnkiDroid** (with verified MCQ Front/Back layout) | Direct push via **AnkiConnect** + `.tsv`/`.csv` |
 | **Word / Excel / PDF Study Guides** | Official Google Docs/Sheets/Slides plugins or paired desktop `python-docx` / Office | `python-docx` / Excel / LibreOffice / Word COM QA |
@@ -157,8 +157,8 @@ Manage these straight inside **Settings -> Manage plugins** in the official Goog
 
 This Android plugin tracks its own version numbers separately from the desktop plugin (`Pyranpu/brightspace-study-sync`), and every release notes which desktop version has been moved over:
 
-- **Current Android Release:** `v0.4.3` (Desktop `v0.8.2` ultra-lean mobile-safe parity port plus Mobile Browser-to-Drive Tampermonkey Bridge)
-- **Desktop Plugin Base Moved Over:** [`Pyranpu/brightspace-study-sync` `v0.8.2`](https://github.com/Pyranpu/brightspace-study-sync)
+- **Current Android Release:** `v0.4.5` (Desktop `v0.8.4` ultra-lean mobile-safe parity port plus Mobile Browser-to-Drive Tampermonkey Bridge)
+- **Desktop Plugin Base Moved Over:** [`Pyranpu/brightspace-study-sync` `v0.8.4`](https://github.com/Pyranpu/brightspace-study-sync)
 
 <details>
 <summary>Unofficial Community Alternative: Full On-Device PC Mode (Yhoanes/antigravity-android, No PC Required)</summary>
@@ -193,7 +193,7 @@ Open `127.0.0.1:9495` in Chrome or Firefox on your phone to drop Brightspace `.z
 ```bash
 python3 scripts/package_android_plugin.py
 ```
-Outputs are written to `dist/brightspace-study-sync-android.tar.gz` and `dist/catalog_entry.json` (recording `version: "0.4.3-android"` and `desktop_base_version: "0.8.2"`).
+Outputs are written to `dist/brightspace-study-sync-android.tar.gz` and `dist/catalog_entry.json` (recording `version: "0.4.5-android"` and `desktop_base_version: "0.8.4"`).
 
 </details>
 

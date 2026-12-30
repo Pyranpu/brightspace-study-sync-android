@@ -122,7 +122,7 @@ class PolicyCoreTests(unittest.TestCase):
         self.assertTrue(gem_path.is_file(), "gemini-extension.json must exist at repo root")
         data = json.loads(gem_path.read_text(encoding="utf-8"))
         self.assertEqual(data["name"], "brightspace-study-sync")
-        self.assertEqual(data["version"], "0.4.4")
+        self.assertEqual(data["version"], "0.4.5")
         self.assertEqual(data["mcpServers"]["study_panel"]["command"], "python3")
         hooks = data["hooks"]
         for event, subcmd in (

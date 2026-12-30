@@ -33,7 +33,7 @@ Run all local Python scripts, Brightspace ZIP sorting, and the interactive `127.
    ```bash
    agy plugin install https://github.com/Pyranpu/brightspace-study-sync-android
    ```
-   *(Or run `install.ps1` on Windows PowerShell / `install.sh` on macOS & Linux, which places the plugin in `~/.gemini/config/plugins/brightspace-study-sync`. If desktop `brightspace-study-sync` `v0.8.2` is already installed on your PC, you can use it directly over Remote Control without overwriting it.)*
+   *(Or run `install.ps1` on Windows PowerShell / `install.sh` on macOS & Linux, which places the plugin in `~/.gemini/config/plugins/brightspace-study-sync`. If desktop `brightspace-study-sync` `v0.8.4` is already installed on your PC, you can use it directly over Remote Control without overwriting it.)*
 2. Open **Google Antigravity** on your Android phone and scan the QR code from your desktop app to pair over encrypted Remote Control.
 3. On your phone, open **Settings -> Manage plugins -> `<Your Computer> plugins`** and enable **Brightspace Study Sync**.
 

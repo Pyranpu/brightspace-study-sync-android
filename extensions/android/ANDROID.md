@@ -1,6 +1,6 @@
 # Brightspace Study Sync for Google Antigravity Mobile (Android)
 
-`Release: v0.4.4` | `Ported from Desktop: v0.8.3`
+`Release: v0.4.5` | `Ported from Desktop: v0.8.4`
 
 Run **Brightspace Study Sync** on Android using the official **[Google Antigravity](https://play.google.com/store/apps/details?id=com.google.android.apps.antigravity)** mobile app (Android 14+, Remote Control + Remote Agents), or offline via pure-Python standalone mode.
 

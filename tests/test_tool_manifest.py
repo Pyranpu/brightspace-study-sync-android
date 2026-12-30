@@ -48,7 +48,7 @@ class TestToolManifest(unittest.TestCase):
         self.assertNotIn("\u2013", raw)
         manifest = json.loads(raw)
 
-        self.assertEqual(manifest["version"], "0.4.4")
+        self.assertEqual(manifest["version"], "0.4.5")
         self.assertEqual(manifest["default_profile_cap"], 15)
         self.assertEqual(manifest["total_tools"], len(study_panel_mcp.TOOL_DEFINITIONS))
         self.assertEqual(manifest["total_tools"], 18)
